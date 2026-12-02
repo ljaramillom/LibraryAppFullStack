@@ -1,17 +1,26 @@
 package com.mitocode.exception;
 
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
+@RequiredArgsConstructor
 public class ResponseExceptionHandler {
+
+    private final MessageSource messageSource;
 
 
     @ExceptionHandler(Exception.class)
@@ -26,6 +35,14 @@ public class ResponseExceptionHandler {
         CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), ex.getMessage(), request.getDescription(false));
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    // Duplicados o registros referenciados: sin este handler, el de Exception devolveria 500
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<CustomErrorTemplate> handleConflictException(ConflictException ex, WebRequest request){
+        CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), ex.getMessage(), request.getDescription(false));
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -44,5 +61,33 @@ public class ResponseExceptionHandler {
         CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), ex.getMessage(), request.getDescription(false));
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    // Red de seguridad: UNIQUE o FK rechazados por la base (p. ej. dos altas simultaneas con el mismo DNI).
+    // No se devuelve ex.getMessage() para no exponer detalles de Hibernate o del driver.
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<CustomErrorTemplate> handleDataIntegrityViolationException(DataIntegrityViolationException ex, WebRequest request){
+        return error(HttpStatus.CONFLICT, message("error.dataIntegrity"), request);
+    }
+
+    // Path variable o parametro con tipo incorrecto, p. ej. GET /v1/clients/abc
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<CustomErrorTemplate> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException ex, WebRequest request){
+        return error(HttpStatus.BAD_REQUEST, message("error.typeMismatch", ex.getName()), request);
+    }
+
+    // Cuerpo ausente o JSON mal formado
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<CustomErrorTemplate> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex, WebRequest request){
+        return error(HttpStatus.BAD_REQUEST, message("error.malformedBody"), request);
+    }
+
+    private String message(String key, Object... args) {
+        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
+    }
+
+    private ResponseEntity<CustomErrorTemplate> error(HttpStatus status, String msg, WebRequest request) {
+        CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), msg, request.getDescription(false));
+        return ResponseEntity.status(status).body(error);
     }
 }

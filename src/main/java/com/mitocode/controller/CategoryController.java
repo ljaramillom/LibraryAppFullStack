@@ -6,6 +6,7 @@ import com.mitocode.service.ICategoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.server.mvc.WebMvcLinkBuilder;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +25,8 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 public class CategoryController {
 
     private final ICategoryService service;
-    private final ModelMapper defaultMapper;
+    @Qualifier("categoryMapper")
+    private final ModelMapper categoryMapper;
 
     @GetMapping
     public ResponseEntity<List<CategoryDTO>> findAll() throws Exception {
@@ -83,11 +85,11 @@ public class CategoryController {
     }
 
     private Category convertToEntity(CategoryDTO dto) {
-        return defaultMapper.map(dto, Category.class);
+        return categoryMapper.map(dto, Category.class);
     }
 
     private CategoryDTO convertToDto(Category exam) {
-        return defaultMapper.map(exam, CategoryDTO.class);
+        return categoryMapper.map(exam, CategoryDTO.class);
     }
 
 
