@@ -1,0 +1,17 @@
+[
+  {
+    "nameCategory": "Novela Histórica",
+    "descriptionCategory": "Novelas ambientadas en épocas y sucesos del pasado.",
+    "enabledCategory": true
+  },
+  {
+    "nameCategory": "Ciencia Ficción",
+    "descriptionCategory": "Relatos sobre futuros posibles, tecnología y viajes espaciales.",
+    "enabledCategory": true
+  },
+  {
+    "nameCategory": "Divulgación Científica",
+    "descriptionCategory": "Libros que explican conceptos de ciencia para el público general.",
+    "enabledCategory": false
+  }
+]

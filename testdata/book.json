@@ -1,0 +1,37 @@
+[
+  {
+    "title": "La Sombra del Virrey",
+    "author": "Elena Inventada",
+    "isbn": "978-0-00-000001-1",
+    "available": true,
+    "idCategory": "{{category[0].idCategory}}"
+  },
+  {
+    "title": "Crónicas de un Puerto Olvidado",
+    "author": "Tomás Imaginario",
+    "isbn": "978-0-00-000002-2",
+    "available": true,
+    "idCategory": "{{category[0].idCategory}}"
+  },
+  {
+    "title": "Órbita Cero",
+    "author": "Ana Supuesta",
+    "isbn": "978-0-00-000003-3",
+    "available": true,
+    "idCategory": "{{category[1].idCategory}}"
+  },
+  {
+    "title": "Los Relojes de Marte",
+    "author": "Diego Ficcional",
+    "isbn": "978-0-00-000004-4",
+    "available": true,
+    "idCategory": "{{category[1].idCategory}}"
+  },
+  {
+    "title": "Señales desde Próxima b",
+    "author": "Marta Ejemplar",
+    "isbn": "978-0-00-000005-5",
+    "available": true,
+    "idCategory": "{{category[1].idCategory}}"
+  }
+]

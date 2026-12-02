@@ -1,0 +1,20 @@
+[
+  {
+    "firstName": "Lucía",
+    "lastName": "Ejemplo Prueba",
+    "dni": "90000001",
+    "email": "lucia.ejemplo@example.com"
+  },
+  {
+    "firstName": "Mateo",
+    "lastName": "Ficticio Demo",
+    "dni": "90000002",
+    "email": "mateo.ficticio@example.com"
+  },
+  {
+    "firstName": "Valeria",
+    "lastName": "Muestra Lector",
+    "dni": "90000003",
+    "email": "valeria.muestra@example.com"
+  }
+]
