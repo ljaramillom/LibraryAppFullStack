@@ -4,6 +4,7 @@ import { FormField, submit } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { Client } from '../../../model/client';
 import { ClientService } from '../../../services/client.service';
+import { FormDialogComponent } from '../../../shared/components/form-dialog/form-dialog.component';
 import { errorMessage } from '../../../shared/http-error';
 import { createClientForm, emptyClientForm } from '../../forms/client.form';
 
@@ -16,7 +17,7 @@ export interface ClientDialogResult {
 /** Alta y edición de un cliente en un <dialog> nativo. El padre llama a open(cliente | null). */
 @Component({
   selector: 'app-client-dialog',
-  imports: [FormField],
+  imports: [FormField, FormDialogComponent],
   templateUrl: './client-dialog.component.html',
   styleUrl: './client-dialog.component.css',
 })
@@ -25,7 +26,7 @@ export class ClientDialogComponent {
 
   readonly closed = output<ClientDialogResult>();
 
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly frame = viewChild.required(FormDialogComponent);
   private readonly firstNameInput = viewChild.required<ElementRef<HTMLInputElement>>('firstNameInput');
 
   protected readonly formModel = signal(emptyClientForm());
@@ -47,7 +48,7 @@ export class ClientDialogComponent {
         : emptyClientForm(),
     );
     this.clientForm().reset();
-    this.dialog().nativeElement.showModal();
+    this.frame().open();
     this.firstNameInput().nativeElement.focus();
   }
 
@@ -92,15 +93,9 @@ export class ClientDialogComponent {
     this.close({ outcome: 'cancelled' });
   }
 
-  // Escape y el clic en el fondo cierran el diálogo con el resultado por defecto (cancelado)
+  // Escape, "Cerrar" y el clic en el fondo cierran el marco con el resultado por defecto (cancelado)
   protected onClose(): void {
     this.closed.emit(this.result);
-  }
-
-  protected onBackdropClick(event: MouseEvent): void {
-    if (event.target === this.dialog().nativeElement) {
-      this.cancel();
-    }
   }
 
   // Solo tras escribir en el campo, como en Categorías
@@ -110,6 +105,6 @@ export class ClientDialogComponent {
 
   private close(result: ClientDialogResult): void {
     this.result = result;
-    this.dialog().nativeElement.close();
+    this.frame().close();
   }
 }

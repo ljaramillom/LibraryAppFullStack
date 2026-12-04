@@ -1,0 +1,88 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-head h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.page-head p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.book-search {
+  flex: 1 1 320px;
+}
+
+.category-filter {
+  flex: 0 1 220px;
+}
+
+.status {
+  margin: -8px 0 0;
+}
+
+.title {
+  font-weight: 600;
+}
+
+/* El ISBN no se parte en los guiones */
+td.mono {
+  white-space: nowrap;
+}
+
+.actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Fila en edición */
+tr.editing td {
+  background: var(--row-active);
+}
+
+tr.editing .edit {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Fila con el diálogo de borrado abierto */
+tr.deleting td {
+  background: var(--danger-row);
+}
+
+tr.deleting .trash {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.state {
+  padding: 20px 16px;
+  color: var(--muted);
+}
+
+.state-error {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--danger);
+}

@@ -1,0 +1,107 @@
+<app-form-dialog class="book-dlg" [title]="title()" [wide]="true" (closed)="onClose()">
+  <form novalidate (submit)="save($event)">
+    <div class="field">
+      <label for="book-title">Título *</label>
+      <input
+        #titleInput
+        id="book-title"
+        class="inp"
+        type="text"
+        autocomplete="off"
+        [formField]="bookForm.title"
+        [attr.aria-invalid]="showError(bookForm.title())"
+        aria-describedby="book-title-error"
+      />
+      <span class="field-error" id="book-title-error">
+        @if (showError(bookForm.title())) {
+          {{ bookForm.title().errors()[0]?.message }}
+        }
+      </span>
+    </div>
+
+    <div class="field">
+      <label for="book-author">Autor *</label>
+      <input
+        id="book-author"
+        class="inp"
+        type="text"
+        autocomplete="off"
+        [formField]="bookForm.author"
+        [attr.aria-invalid]="showError(bookForm.author())"
+        aria-describedby="book-author-error"
+      />
+      <span class="field-error" id="book-author-error">
+        @if (showError(bookForm.author())) {
+          {{ bookForm.author().errors()[0]?.message }}
+        }
+      </span>
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label for="book-isbn">ISBN *</label>
+        <input
+          id="book-isbn"
+          class="inp mono-input"
+          type="text"
+          placeholder="978-…"
+          autocomplete="off"
+          [formField]="bookForm.isbn"
+          [attr.aria-invalid]="showError(bookForm.isbn())"
+          aria-describedby="book-isbn-error"
+        />
+        <span class="field-error" id="book-isbn-error">
+          @if (showError(bookForm.isbn())) {
+            {{ bookForm.isbn().errors()[0]?.message }}
+          }
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="book-category">Categoría *</label>
+        @if (categoryOptions().length) {
+          <select
+            id="book-category"
+            class="inp"
+            [formField]="bookForm.idCategory"
+            [attr.aria-invalid]="showError(bookForm.idCategory())"
+            aria-describedby="book-category-error"
+          >
+            <option value="" disabled>Selecciona una categoría</option>
+            @for (option of categoryOptions(); track option.id) {
+              <option [value]="option.id">{{ option.label }}</option>
+            }
+          </select>
+          <span class="field-error" id="book-category-error">
+            @if (showError(bookForm.idCategory())) {
+              {{ bookForm.idCategory().errors()[0]?.message }}
+            }
+          </span>
+        } @else {
+          <select id="book-category" class="inp" disabled aria-describedby="book-category-hint">
+            <option>{{ categoriesLoading() ? 'Cargando categorías…' : 'No hay categorías activas' }}</option>
+          </select>
+          @if (!categoriesLoading()) {
+            <a id="book-category-hint" class="hint-link" routerLink="/categories">Ir a Categorías</a>
+          }
+        }
+      </div>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" [formField]="bookForm.available" />
+      Disponible para reservar
+    </label>
+
+    @if (serverError()) {
+      <p class="alert" role="alert">{{ serverError() }}</p>
+    }
+
+    <div class="actions">
+      <button type="button" class="btn btn-g" (click)="cancel()">Cancelar</button>
+      <button type="submit" class="btn btn-p" [disabled]="bookForm().invalid() || saving()">
+        {{ saving() ? 'Guardando…' : editing() ? 'Guardar cambios' : 'Guardar' }}
+      </button>
+    </div>
+  </form>
+</app-form-dialog>

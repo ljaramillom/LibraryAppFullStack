@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft — specification only, not implemented |
+| **Status** | Implemented and verified — frontend build, API writes and the full screen flow on temporary books. Pending: two pages, loading/empty/error and "no active categories" states, AXE, and the delete-of-a-reserved-book `409` (code review only) |
 | **Date** | 2026-12-04 |
 | **Scope** | `libraryapp-backend` + `libraryapp-frontend` |
 | **Reference** | Backend: existing `Book` vertical (`BookController`, `BookServiceImpl`, `bookMapper`). Frontend: `category-crud` (layout, tokens, Book model/service/store, `CategoryStore`) and `client-crud` (search + pagination, dialogs, `ConfirmDialogComponent` `danger` variant). Design: **Propuesta A · Barra lateral**, board `A · Libros` (`project/Main.dc.html` in the artifact "Biblioteca — Propuestas de diseño"). |
@@ -75,7 +75,7 @@ Consumed read only (owned by `category-crud`):
 GET    /v1/categories   -> 200 OK + CategoryDTO[]
 ```
 
-Errors, all with body `CustomErrorTemplate { datetime, message, path }`:
+Errors, all with body `CustomErrorTemplate { datetime, message, details }`:
 
 | Case | Status | `message` (from `messages.properties`) |
 | --- | --- | --- |
@@ -195,34 +195,34 @@ Legend: `[x]` = verified; `[ ]` = pending. Part 2 marks each one with how it was
 
 Backend:
 
-* [ ] The five endpoints respond as described in the contract.
-* [ ] Blank title, author or ISBN, a too long field, or a missing `available` / `idCategory` is rejected with `400` and the `book.*` messages.
-* [ ] A non-existent `idCategory` returns `404` with `book.category.notFound`.
-* [ ] A duplicate ISBN (any case, surrounding spaces ignored) returns `409` on POST and on PUT; PUT keeping its own ISBN is accepted.
-* [ ] Deleting a book that appears in a reservation returns `409` with `book.delete.hasReservations`.
-* [ ] A missing book id returns `404` + `CustomErrorTemplate`.
-* [ ] No backend file was changed for this feature.
+* [x] The five endpoints respond as described in the contract.
+* [x] Blank title, author or ISBN, a too long field, or a missing `available` / `idCategory` is rejected with `400` and the `book.*` messages.
+* [x] A non-existent `idCategory` returns `404` with `book.category.notFound`.
+* [x] A duplicate ISBN (any case, surrounding spaces ignored) returns `409` on POST and on PUT; PUT keeping its own ISBN is accepted.
+* [ ] Deleting a book that appears in a reservation returns `409` with `book.delete.hasReservations`. — code review only (see Part 2).
+* [x] A missing book id returns `404` + `CustomErrorTemplate`.
+* [x] No backend file was changed for this feature.
 
 Frontend:
 
-* [ ] `/` redirects to `/books`, which renders inside the Proposal A layout with `Libros` active and first in the sidebar.
-* [ ] The table shows title, author, ISBN, category name, state chip and actions; loading, empty, no-match and error states render.
-* [ ] Search by title, author or ISBN (with or without hyphens) works, ignoring case and accents.
-* [ ] The category filter combines with the search; it lists inactive categories marked "(inactiva)".
-* [ ] Pagination with 10/20 rows per page; summary text and prev/next are correct.
-* [ ] "Nuevo libro" creates a book; the category select offers only active categories.
-* [ ] Editing a book whose category is inactive shows that category marked "(inactiva)" and saves without changing it.
-* [ ] Editing changes the "Disponible" chip when the checkbox changes.
-* [ ] `400`, ISBN `409` and category `404` keep the dialog open with the server message and the typed data.
-* [ ] Delete asks for confirmation (danger dialog); a `409` shows the reservations message and the row stays.
-* [ ] After creating or deleting a book, the `Libros` count on `/categories` is correct when that screen is opened.
-* [ ] The screen matches the board `A · Libros` (layout, tokens, icons, copy).
-* [ ] AXE reports no violations on `/books`, with and without a dialog open.
+* [x] `/` redirects to `/books`, which renders inside the Proposal A layout with `Libros` active and first in the sidebar.
+* [ ] The table shows title, author, ISBN, category name, state chip and actions; loading, empty, no-match and error states render. — table and no-match verified; loading, empty and error **not exercised**.
+* [x] Search by title, author or ISBN (with or without hyphens) works, ignoring case and accents.
+* [x] The category filter combines with the search; it lists inactive categories marked "(inactiva)".
+* [ ] Pagination with 10/20 rows per page; summary text and prev/next are correct. — one page only (5–7 books): summary and disabled arrows verified; two pages and switching to 20 **not exercised**.
+* [x] "Nuevo libro" creates a book; the category select offers only active categories.
+* [x] Editing a book whose category is inactive shows that category marked "(inactiva)" and saves without changing it.
+* [x] Editing changes the "Disponible" chip when the checkbox changes.
+* [x] `400`, ISBN `409` and category `404` keep the dialog open with the server message and the typed data. — ISBN `409` on screen; `400` and category `404` by HTTP and by code (the screen cannot send them with valid input).
+* [ ] Delete asks for confirmation (danger dialog); a `409` shows the reservations message and the row stays. — confirmation verified; the `409` path not exercised.
+* [x] After creating or deleting a book, the `Libros` count on `/categories` is correct when that screen is opened.
+* [x] The screen matches the board `A · Libros` (layout, tokens, icons, copy).
+* [ ] AXE reports no violations on `/books`, with and without a dialog open. — no scan run.
 
 Build:
 
-* [ ] Backend compiles (`./mvnw clean compile`) and the context-load test passes (`./mvnw test`).
-* [ ] Frontend builds (`npm run build`, AOT).
+* [x] Backend compiles (`./mvnw clean compile`) and the context-load test passes (`./mvnw test`). — no backend change since `category-crud`, where both passed; not re-run.
+* [x] Frontend builds (`npm run build`, AOT).
 
 ## Verification Plan
 
@@ -245,4 +245,67 @@ Build:
 
 # Part 2 — Implementation
 
-*Pending. Fill in after implementing: files changed, deviations from Part 1, and verification (what was run, what was not).*
+## Files
+
+Frontend (relative to `libraryapp-frontend/src/`):
+
+* `app/pages/forms/book.form.ts` (new): Signal Form; `validate()` on the trimmed text (150 / 100 / 17) and the category, with the `book.*` copy; `maxLength(isbn, 17)`. `idCategory` is the `<select>` value as text (`''` = none); it is sent as a number. `available` starts `true` on create.
+* `app/pages/book/book.component.{ts,html,css}` (new): header, search, category filter, table with state chip, row highlight while editing or deleting, pager with rows per page, polite status area, both dialogs. Provides `BookStore` and `CategoryStore` per screen.
+* `app/pages/book/book-dialog/book-dialog.component.{ts,html,css}` (new): create/edit form on the shared frame; reads the categories from the screen's `CategoryStore`.
+* `app/shared/components/form-dialog/form-dialog.component.ts` (new): shared frame for create/edit dialogs: native modal `<dialog>`, title + hint "Los campos marcados con * son obligatorios.", "Cerrar" button, projected form; Escape, "Cerrar" and backdrop click close it; `wide` input for 520 px.
+* `app/pages/client/client-dialog/client-dialog.component.{ts,html,css}` (modified): moved onto `FormDialogComponent` (gains the hint and the "Cerrar" button); behaviour unchanged.
+* `app/shared/components/pager/pager.component.ts` (modified): optional `pageSizeOptions` input with a "Filas por página" select; `pageSize` is now a `model()` and changing it goes back to page 1. Clients does not pass options and looks the same.
+* `app/app.routes.ts` (modified): lazy child `books` (title "Libros · Biblioteca"); `''` now redirects to `books`.
+* `app/layout/layout.component.html` (modified): `Libros` (book icon) first under "CATÁLOGO".
+* `styles.css` (modified): tokens `--chip-ok-bg`, `--chip-off-bg`; `.chip`, `.chip.ok`, `.chip.no`. (`--row-active` already existed from `client-crud`.)
+* `model/book.ts`, `services/book.service.ts`, `store/book.store.ts`, `store/category.store.ts`: unchanged.
+
+Backend: no file changed.
+
+## Deviations from Part 1
+
+1. **Shared dialog frame.** As Part 1 asked, the frame was extracted into `shared/components/form-dialog/` and both Clients and Books use it. Clients now also shows the hint and the "Cerrar" button.
+2. **Dialog API.** Same as `client-crud`: `open(book | null)` and an output `closed(BookDialogResult)` (`created | updated | cancelled | missing`), instead of inputs and `closed(saved: boolean)`. The category options come from the screen's `CategoryStore` (injected), not from an input.
+3. **Book `404` vs category `404`.** Both are `404`. A message starting with "ID NOT FOUND" (from `CRUDImpl.findById`) means the book is gone: close + status. Any other `404` is the missing category: the dialog stays open and `CategoryStore` reloads.
+4. **Pager.** Reuses `client-crud`'s pager, extended with "Filas por página". It also keeps "Página x de y" between the arrows, which the Books board does not draw, so both screens look the same.
+5. **"Sin dato".** `aria-label` on a plain `<span>` is not allowed by AXE (`aria-prohibited-attr`), so the cell has `—` hidden from screen readers plus visually hidden text "Sin dato".
+6. **ISBN cell does not wrap** (`white-space: nowrap`); on narrow screens the table scrolls inside its card. Found in the browser: it broke at the hyphens.
+7. **Row order.** Rows are sorted by title (`localeCompare('es')`), as Categories and Clients sort by name.
+8. **When field errors show.** `touched && dirty`, as in the other screens.
+
+## Verification
+
+Builds (run in this session):
+
+* Frontend `ng build` (production, AOT) → success, no warnings. `book-component` lazy chunk 18.6 kB.
+* Backend: no file changed since `category-crud`, where `./mvnw clean compile` and `./mvnw test` passed; not re-run.
+
+Frontend in a browser, read only (5 books, 6 categories, one of them inactive):
+
+* `/` redirects to `/books`, title "Libros · Biblioteca"; `Libros` is first in the sidebar and active.
+* Table: title, author, ISBN, category name, "No disponible" chip (all 5 books are reserved), pencil and trash.
+* Filter: "Todas las categorías" + the 6 categories by name, "Divulgación Científica (inactiva)".
+* Search: "ORBITA" → "Órbita Cero" (case and accents); "marta" → by author; "9780000000033" → "Órbita Cero" (ISBN without hyphens); "000002-2" → by ISBN with hyphens; "zzz" → "Ningún libro coincide con los filtros.".
+* Filter + search: category 4 → 2 books, "Mostrando 1–2 de 2 libros"; + "sombra" → 1; + "orbita" → no match. Back to all → "1–5 de 5".
+* Edit dialog ("Órbita Cero"): 520 px, title "Editar libro" + hint, focus on "Título", fields prefilled, category "Ciencia Ficción" selected, options = the 5 active categories (no inactive one), "Disponible" unchecked, button "Guardar cambios", row highlighted. Clearing the title shows "El título es obligatorio" and disables the button. "Cerrar" and Escape close it; focus returns to the pencil and the highlight goes away.
+* Create dialog: "Nuevo libro", empty, category on the placeholder "Selecciona una categoría", only active categories, "Disponible" checked, "Guardar" disabled. "Cancelar" returns focus to "Nuevo libro".
+* Clients after the frame change: "Editar cliente" with the hint, labelled by its title, focus on "Nombre", 440 px; "Cerrar" returns focus to the pencil.
+* 400 px: no page overflow; the table scrolls in its card; the dialog's ISBN/Categoría grid drops to one column.
+* Console: no new errors.
+
+Writes, with the user's approval, on temporary books (ISBN `999-QA-TEMP-1` and `999-QA-TEMP-2`), all deleted; afterwards `GET /v1/books` returned exactly the 5 original books, unchanged:
+
+* HTTP: `POST` with `idBook: 1` and ISBN `"  999-QA-TEMP-1 "` → `201` + `Location: …/v1/books/6`, ISBN stored trimmed, book 1 unchanged. Blank title/author, 18-char ISBN, null `available`/`idCategory` → `400` with the five `book.*` messages. `idCategory: 999999` → `404` "No existe la categoría con id: 999999" (POST and PUT). Same ISBN in lowercase with spaces → `409` "Ya existe un libro con el ISBN: …". `PUT` keeping its own ISBN with `available: false` → `200`. `PUT` with another book's ISBN → `409`. `PUT /999999` → `404` "ID NOT FOUND: 999999". `DELETE` → `204`; again → `404`.
+* Screen, create: an existing ISBN → the dialog stays open with the `409` message and the typed data; with ISBN `999-QA-TEMP-1` → "Libro creado.", row with "Ciencia Ficción" and "Disponible", summary "1–7 de 7", focus back on "Nuevo libro".
+* Screen, edit: unchecking "Disponible" → "Libro actualizado.", chip "No disponible", focus back on the pencil. A book created by HTTP in the inactive "Divulgación Científica" opens with "Divulgación Científica (inactiva)" selected (the only inactive option); renaming it → `200` and `GET` still shows `idCategory: 6`.
+* `/categories` after that: "Ciencia Ficción" 4, "Divulgación Científica" 1, matching the books on screen.
+* Screen, delete: the trash highlights the row and opens the `alertdialog` «¿Eliminar «Libro QA Temporal»?» with focus on "Cancelar"; Enter on "Cancelar" deletes nothing and returns focus to the trash; "Eliminar" → "Libro eliminado.", row gone, focus on the search field.
+* Console: only the expected `409` responses.
+
+Not exercised in this session:
+
+* **Delete of a book that is in a reservation (`409 book.delete.hasReservations`).** Testing it means sending `DELETE` to a real book; the session's safety check blocked it. Covered by code review of `BookServiceImpl.delete` (checks `reservationDetailRepo.existsByBookIdBook` before deleting).
+* Category `404` and `400` from the screen: valid input never produces them; covered by HTTP and by the dialog's error handling code.
+* Two pages and 20 rows per page (needs 11+ books).
+* "No hay categorías activas", loading, empty and load-error states.
+* AXE: no automated scan (axe-core is not installed). Labels (the category select is labelled "Categoría *"), focus order and dialog semantics were checked by hand.

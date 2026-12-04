@@ -1,13 +1,7 @@
-.dlg-body {
+form {
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-
-h2 {
-  margin: 0 0 4px;
-  font-size: 20px;
-  font-weight: 700;
 }
 
 /* Nombre y Apellido lado a lado cuando hay espacio */

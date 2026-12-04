@@ -18,6 +18,8 @@
   --danger-soft: #fde8e6;
   --danger-row: #fff6f5;
   --row-active: #f5f8ff;
+  --chip-ok-bg: #e8f0ff;
+  --chip-off-bg: #f1f3f6;
   --radius: 10px;
   --radius-card: 14px;
 
@@ -255,6 +257,28 @@ tbody tr:last-child td {
   color: var(--text-2);
   font-size: 12px;
   font-weight: 600;
+}
+
+/* Estado de un libro: texto, no solo color */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip.ok {
+  background: var(--chip-ok-bg);
+  color: var(--primary);
+}
+
+.chip.no {
+  background: var(--chip-off-bg);
+  color: var(--muted);
 }
 
 .mono {

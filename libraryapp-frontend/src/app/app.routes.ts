@@ -7,6 +7,11 @@ export const routes: Routes = [
     component: LayoutComponent,
     children: [
       {
+        path: 'books',
+        title: 'Libros · Biblioteca',
+        loadComponent: () => import('./pages/book/book.component').then((m) => m.BookComponent),
+      },
+      {
         path: 'categories',
         title: 'Categorías · Biblioteca',
         loadComponent: () => import('./pages/category/category.component').then((m) => m.CategoryComponent),
@@ -16,8 +21,8 @@ export const routes: Routes = [
         title: 'Clientes · Biblioteca',
         loadComponent: () => import('./pages/client/client.component').then((m) => m.ClientComponent),
       },
-      // Temporal: book-crud cambia la redirección a 'books'
-      { path: '', pathMatch: 'full', redirectTo: 'categories' },
+      // Libros es la pantalla de inicio
+      { path: '', pathMatch: 'full', redirectTo: 'books' },
     ],
   },
   { path: '**', redirectTo: '' },
