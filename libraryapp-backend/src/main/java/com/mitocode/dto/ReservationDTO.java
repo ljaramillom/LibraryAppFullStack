@@ -1,6 +1,7 @@
 package com.mitocode.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -25,6 +26,16 @@ public class ReservationDTO {
     // reservationMapper lo traslada a reservation.client.idClient
     @NotNull(message = "{reservation.idClient.required}")
     private Integer idClient;
+
+    // Solo lectura (GET): datos del cliente para listar sin otra consulta. En POST/PUT se ignoran
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String clientFirstName;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String clientLastName;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String clientDni;
 
     // Una reserva tiene al menos un libro
     @NotEmpty(message = "{reservation.details.required}")

@@ -77,11 +77,18 @@ public class MapperConfig {
                 .addMappings(m -> m.<Integer>map(ReservationDTO::getIdClient, (dest, v) -> dest.getClient().setIdClient(v)));
 
         // LECTURA GET
+        // Ademas de los ids, el listado lleva nombre del cliente y titulo, autor e ISBN de cada libro
         modelMapper.createTypeMap(ReservationDetail.class, ReservationDetailDTO.class)
-                .addMapping(src -> src.getBook().getIdBook(), ReservationDetailDTO::setIdBook);
+                .addMapping(src -> src.getBook().getIdBook(), ReservationDetailDTO::setIdBook)
+                .addMapping(src -> src.getBook().getTitle(), ReservationDetailDTO::setTitle)
+                .addMapping(src -> src.getBook().getAuthor(), ReservationDetailDTO::setAuthor)
+                .addMapping(src -> src.getBook().getIsbn(), ReservationDetailDTO::setIsbn);
 
         modelMapper.createTypeMap(Reservation.class, ReservationDTO.class)
-                .addMapping(src -> src.getClient().getIdClient(), ReservationDTO::setIdClient);
+                .addMapping(src -> src.getClient().getIdClient(), ReservationDTO::setIdClient)
+                .addMapping(src -> src.getClient().getFirstName(), ReservationDTO::setClientFirstName)
+                .addMapping(src -> src.getClient().getLastName(), ReservationDTO::setClientLastName)
+                .addMapping(src -> src.getClient().getDni(), ReservationDTO::setClientDni);
 
         return modelMapper;
     }

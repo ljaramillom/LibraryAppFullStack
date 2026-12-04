@@ -1,6 +1,7 @@
 package com.mitocode.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -18,4 +19,14 @@ public class ReservationDetailDTO {
     // reservationMapper lo traslada a detail.book.idBook
     @NotNull(message = "{reservation.detail.idBook.required}")
     private Integer idBook;
+
+    // Solo lectura (GET): datos del libro para listar sin otra consulta. En POST/PUT se ignoran
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String title;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String author;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String isbn;
 }

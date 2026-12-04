@@ -76,6 +76,15 @@ public class ReservationServiceImpl extends CRUDImpl<Reservation, Integer> imple
         super.delete(id);
     }
 
+    @Override
+    public List<Reservation> findByClient(Integer idClient) throws Exception {
+        // Un cliente inexistente es 404; uno sin reservas devuelve una lista vacia
+        if (!clientRepo.existsById(idClient)) {
+            throw new ModelNotFoundException("ID CLIENT NOT FOUND: " + idClient);
+        }
+        return repo.findByClientIdClientOrderByReservationDateDescIdReservationDesc(idClient);
+    }
+
     // Valida cliente y libros, reserva los libros y enlaza cada detalle con su reserva (back-reference del mappedBy)
     private void prepare(Reservation reservation) {
         if (reservation.getDetails() == null || reservation.getDetails().isEmpty()) {
