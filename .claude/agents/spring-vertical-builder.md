@@ -1,0 +1,1 @@
+../../libraryapp-backend/.agents/subagents/spring-vertical-builder.md

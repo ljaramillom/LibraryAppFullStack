@@ -1,0 +1,1 @@
+../../.agents/subagents/writer-full-stack-code.md
