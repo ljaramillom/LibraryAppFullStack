@@ -1,1 +1,16 @@
+# Sistema operativo
 .DS_Store
+Thumbs.db
+
+# Variables de entorno y secretos (las plantillas .env.example sí se suben)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# IDEs (solo en la raíz: el frontend sube a propósito parte de su .vscode/)
+/.idea/
+/.vscode/
+*.iml
