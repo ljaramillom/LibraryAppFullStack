@@ -55,6 +55,27 @@ class ClientServiceImplTest {
     }
 
     @Test
+    void saveTrimsFirstAndLastName() throws Exception {
+        when(repo.save(any(Client.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Client saved = service.save(new Client(null, " Prueba ", "  QA  ", "12345678", "ana@mail.com"));
+
+        assertThat(saved.getFirstName()).isEqualTo("Prueba");
+        assertThat(saved.getLastName()).isEqualTo("QA");
+    }
+
+    @Test
+    void updateTrimsFirstAndLastName() throws Exception {
+        when(repo.findById(5)).thenReturn(Optional.of(client(5, "ana@mail.com")));
+        when(repo.save(any(Client.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Client updated = service.update(5, new Client(null, " Prueba ", " QA ", "12345678", "ana@mail.com"));
+
+        assertThat(updated.getFirstName()).isEqualTo("Prueba");
+        assertThat(updated.getLastName()).isEqualTo("QA");
+    }
+
+    @Test
     void saveDuplicateDniThrowsTranslatedConflict() {
         when(repo.existsByDniIgnoreCase("12345678")).thenReturn(true);
 

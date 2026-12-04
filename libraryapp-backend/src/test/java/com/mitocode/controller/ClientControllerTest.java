@@ -7,6 +7,7 @@ import com.mitocode.exception.ModelNotFoundException;
 import com.mitocode.model.Client;
 import com.mitocode.service.IClientService;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -17,6 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.endsWith;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -136,5 +138,45 @@ class ClientControllerTest {
         doThrow(new ConflictException("El cliente 7 tiene reservas y no se puede eliminar")).when(service).delete(7);
 
         mvc.perform(delete("/v1/clients/7")).andExpect(status().isConflict());
+    }
+
+    @Test
+    void createWithEmailSurroundedBySpacesIsAcceptedAndTrimmed() throws Exception {
+        when(service.save(any(Client.class))).thenReturn(new Client(7, "Ana", "Perez", "12345678", "ana@mail.com"));
+        String body = VALID_BODY.replace("\"ana@mail.com\"", "\"  Ana@Mail.com \"");
+
+        mvc.perform(post("/v1/clients").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated());
+
+        ArgumentCaptor<Client> captor = ArgumentCaptor.forClass(Client.class);
+        verify(service).save(captor.capture());
+        assertThat(captor.getValue().getEmail()).isEqualTo("Ana@Mail.com");
+    }
+
+    @Test
+    void unsupportedContentTypeReturns415() throws Exception {
+        mvc.perform(post("/v1/clients").contentType(MediaType.TEXT_PLAIN).content(VALID_BODY))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.message").value(
+                        "El tipo de contenido de la petición no es válido o no está soportado; use application/json"))
+                .andExpect(jsonPath("$.details").value("uri=/v1/clients"));
+        verify(service, never()).save(any());
+    }
+
+    @Test
+    void malformedContentTypeReturns415() throws Exception {
+        mvc.perform(post("/v1/clients").contentType("garbage").content(VALID_BODY))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.message").value(
+                        "El tipo de contenido de la petición no es válido o no está soportado; use application/json"));
+        verify(service, never()).save(any());
+    }
+
+    @Test
+    void notAcceptableReturns406() throws Exception {
+        when(service.findAll()).thenReturn(List.of(new Client(1, "Ana", "Perez", "12345678", "ana@mail.com")));
+
+        mvc.perform(get("/v1/clients").accept(MediaType.APPLICATION_XML))
+                .andExpect(status().isNotAcceptable());
     }
 }

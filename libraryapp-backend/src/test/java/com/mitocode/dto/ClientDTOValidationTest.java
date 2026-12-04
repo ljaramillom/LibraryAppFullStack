@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.Set;
 
@@ -48,6 +49,18 @@ class ClientDTOValidationTest {
 
         assertThat(violations).extracting(ConstraintViolation::getMessage)
                 .containsExactly("El DNI debe tener exactamente 8 dígitos numéricos");
+    }
+
+    @Test
+    void emailIsTrimmedWhenReadFromJsonBeforeValidation() {
+        // Pasa por Jackson, como una peticion real: el recorte lo hace TrimmedStringDeserializer
+        String json = """
+                {"firstName":"Ana","lastName":"Perez","dni":"12345678","email":"  ana@mail.com "}
+                """;
+        ClientDTO dto = JsonMapper.builder().build().readValue(json, ClientDTO.class);
+
+        assertThat(dto.getEmail()).isEqualTo("ana@mail.com");
+        assertThat(validator.validate(dto)).isEmpty();
     }
 
     @Test

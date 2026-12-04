@@ -28,6 +28,7 @@ public class CategoryServiceImpl extends CRUDImpl<Category, Integer> implements 
     public Category save(Category category) throws Exception {
         // Un id en el body de un POST no debe convertir el alta en una edicion
         category.setIdCategory(null);
+        normalize(category);
         if (repo.existsByNameIgnoreCase(category.getName())) {
             throw new ConflictException("Ya existe una categoría con el nombre: " + category.getName());
         }
@@ -38,6 +39,7 @@ public class CategoryServiceImpl extends CRUDImpl<Category, Integer> implements 
     public Category update(Integer id, Category category) throws Exception {
         // Primero el 404 si el id no existe; despues el 409 por nombre repetido
         this.findById(id);
+        normalize(category);
         if (repo.existsByNameIgnoreCaseAndIdCategoryNot(category.getName(), id)) {
             throw new ConflictException("Ya existe una categoría con el nombre: " + category.getName());
         }
@@ -53,5 +55,15 @@ public class CategoryServiceImpl extends CRUDImpl<Category, Integer> implements 
                     "category.delete.hasBooks", new Object[]{String.valueOf(id)}, LocaleContextHolder.getLocale()));
         }
         super.delete(id);
+    }
+
+    // Nombre y descripcion sin espacios alrededor; el chequeo de duplicados compara ya el valor recortado
+    private void normalize(Category category) {
+        if (category.getName() != null) {
+            category.setName(category.getName().trim());
+        }
+        if (category.getDescription() != null) {
+            category.setDescription(category.getDescription().trim());
+        }
     }
 }

@@ -72,8 +72,14 @@ public class BookServiceImpl extends CRUDImpl<Book, Integer> implements IBookSer
         return category;
     }
 
-    // El ISBN se guarda sin espacios alrededor
+    // Titulo, autor e ISBN se guardan sin espacios alrededor
     private void normalize(Book book) {
+        if (book.getTitle() != null) {
+            book.setTitle(book.getTitle().trim());
+        }
+        if (book.getAuthor() != null) {
+            book.setAuthor(book.getAuthor().trim());
+        }
         if (book.getIsbn() != null) {
             book.setIsbn(book.getIsbn().trim());
         }

@@ -1,6 +1,7 @@
 package com.mitocode.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -29,6 +30,8 @@ public class ClientDTO {
     @Pattern(regexp = "\\d{8}", message = "{client.dni.format}")
     private String dni;
 
+    // Recortado al leer el JSON: @Email y @Size validan ya el valor sin espacios alrededor
+    @JsonDeserialize(using = TrimmedStringDeserializer.class)
     @NotBlank(message = "{client.email.required}")
     @Email(message = "{client.email.format}")
     @Size(max = 100, message = "{client.email.size}")

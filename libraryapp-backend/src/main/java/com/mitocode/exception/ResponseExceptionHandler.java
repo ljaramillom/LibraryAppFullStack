@@ -5,6 +5,8 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -80,6 +82,18 @@ public class ResponseExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<CustomErrorTemplate> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex, WebRequest request){
         return error(HttpStatus.BAD_REQUEST, message("error.malformedBody"), request);
+    }
+
+    // Content-Type no soportado o mal formado (p. ej. text/plain o "garbage"); sin este handler, el de Exception devolveria 500
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<CustomErrorTemplate> handleHttpMediaTypeNotSupportedException(HttpMediaTypeNotSupportedException ex, WebRequest request){
+        return error(HttpStatus.UNSUPPORTED_MEDIA_TYPE, message("error.mediaTypeNotSupported"), request);
+    }
+
+    // Accept que la API no puede producir (solo responde JSON)
+    @ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
+    public ResponseEntity<CustomErrorTemplate> handleHttpMediaTypeNotAcceptableException(HttpMediaTypeNotAcceptableException ex, WebRequest request){
+        return error(HttpStatus.NOT_ACCEPTABLE, message("error.mediaTypeNotAcceptable"), request);
     }
 
     private String message(String key, Object... args) {

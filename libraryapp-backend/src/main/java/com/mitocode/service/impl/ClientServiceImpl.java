@@ -64,8 +64,14 @@ public class ClientServiceImpl extends CRUDImpl<Client, Integer> implements ICli
         super.delete(id);
     }
 
-    // El email se guarda siempre en minusculas
+    // Nombre y apellido sin espacios alrededor; el email ademas siempre en minusculas
     private void normalize(Client client) {
+        if (client.getFirstName() != null) {
+            client.setFirstName(client.getFirstName().trim());
+        }
+        if (client.getLastName() != null) {
+            client.setLastName(client.getLastName().trim());
+        }
         if (client.getEmail() != null) {
             client.setEmail(client.getEmail().trim().toLowerCase(Locale.ROOT));
         }
