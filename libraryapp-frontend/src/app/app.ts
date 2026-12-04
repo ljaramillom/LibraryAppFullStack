@@ -1,12 +1,9 @@
-import { Component, signal } from '@angular/core';
-import { CategoryComponent } from './pages/category/category.component';
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [CategoryComponent],
   selector: 'app-root',
-  styleUrl: './app.css',
-  templateUrl: './app.html',
+  imports: [RouterOutlet],
+  template: '<router-outlet />',
 })
-export class App {
-  protected readonly title = signal('libraryapp-frontend');
-}
+export class App {}

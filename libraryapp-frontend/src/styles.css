@@ -1,1 +1,282 @@
-/* You can add global styles to this file, and also import other style files */
+/* Propuesta A · Barra lateral — tokens y estilos base compartidos por todas las pantallas */
+:root {
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-soft: #eef3ff;
+  --text: #0f172a;
+  --text-2: #3b4658;
+  --label: #334155;
+  --muted: #5b6474;
+  --border: #e5eaf2;
+  --border-row: #eef1f6;
+  --input-border: #d5deec;
+  --surface-alt: #f8fafd;
+  --surface-form: #fbfcfe;
+  --hover-nav: #f3f6fb;
+  --count-bg: #f1f3f6;
+  --danger: #b42318;
+  --danger-soft: #fde8e6;
+  --radius: 10px;
+  --radius-card: 14px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: #fff;
+  color: var(--text);
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+}
+
+a {
+  color: var(--primary);
+}
+
+a:hover {
+  color: var(--primary-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Botones */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  font: 600 14px Inter, system-ui, sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.btn-p {
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn-p:not(:disabled):hover {
+  background: var(--primary-hover);
+}
+
+.btn-g {
+  background: #fff;
+  color: var(--primary);
+  border-color: var(--input-border);
+}
+
+.btn-g:not(:disabled):hover {
+  background: var(--primary-soft);
+}
+
+.btn-d {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* Botón de icono */
+.ib {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.ib:not(:disabled):hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.ib:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* Campos */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label);
+}
+
+.inp {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--text);
+  font: 400 14px Inter, system-ui, sans-serif;
+}
+
+textarea.inp {
+  height: 96px;
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+.inp:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: -1px;
+}
+
+.inp[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.field-error {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--danger);
+}
+
+/* Interruptor (checkbox con role="switch") */
+.sw {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  font-size: 13px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.sw input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.sw input:disabled {
+  cursor: wait;
+}
+
+/* Tablas */
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-row);
+  color: var(--text);
+  vertical-align: middle;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--count-bg);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Mensajes */
+.alert {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.status {
+  min-height: 20px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+/* Diálogo nativo */
+dialog.dlg {
+  width: min(440px, calc(100% - 32px));
+  padding: 28px;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.18);
+  color: var(--text);
+}
+
+dialog.dlg::backdrop {
+  background: rgba(15, 23, 42, 0.32);
+}

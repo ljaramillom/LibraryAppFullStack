@@ -1,6 +1,6 @@
-export class Category {
-    idCategory: number;
-    nameCategory: string;
-    descriptionCategory: string;
-    enabledCategory: boolean;
+export interface Category {
+  idCategory?: number;
+  nameCategory: string;
+  descriptionCategory: string;
+  enabledCategory: boolean;
 }

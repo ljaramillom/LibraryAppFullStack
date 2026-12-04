@@ -1,1 +1,156 @@
-<p>category.component works!</p>
+<header class="page-head">
+  <h1>Categorías</h1>
+  <p>Agrupan los libros del catálogo. Una categoría inactiva no aparece al registrar libros.</p>
+</header>
+
+<p class="status" role="status" aria-live="polite">{{ status() }}</p>
+
+<div class="columns">
+  <section class="card table-card" #tableCard tabindex="-1" aria-labelledby="table-caption">
+    <div class="table-scroll">
+      <table>
+        <caption id="table-caption" class="visually-hidden">Lista de categorías</caption>
+        <thead>
+          <tr>
+            <th scope="col">Nombre</th>
+            <th scope="col">Descripción</th>
+            <th scope="col">Libros</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="actions">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loadingFirstTime()) {
+            <tr><td colspan="5" class="state">Cargando categorías…</td></tr>
+          } @else if (loadError() && categories().length === 0) {
+            <tr>
+              <td colspan="5" class="state">
+                <span class="state-error">{{ loadError() }}</span>
+                <button type="button" class="btn btn-g" (click)="retry()">Reintentar</button>
+              </td>
+            </tr>
+          } @else {
+            @for (category of categories(); track category.idCategory) {
+              <tr [class.inactive]="!category.enabledCategory" [class.editing]="editing()?.idCategory === category.idCategory">
+                <td class="name">{{ category.nameCategory }}</td>
+                <td class="desc">{{ category.descriptionCategory }}</td>
+                <td>
+                  @if (countFor(category); as count) {
+                    <span class="count">{{ count }}</span>
+                  } @else if (countFor(category) === 0) {
+                    <span class="count">0</span>
+                  } @else {
+                    <span class="count" aria-label="Sin dato">—</span>
+                  }
+                </td>
+                <td>
+                  <label class="sw">
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      [checked]="category.enabledCategory"
+                      [disabled]="togglingId() === category.idCategory"
+                      [attr.aria-label]="'Categoría ' + category.nameCategory + ' activa'"
+                      (change)="toggle(category, $event)"
+                    />
+                    <span aria-hidden="true">{{ category.enabledCategory ? 'Activa' : 'Inactiva' }}</span>
+                  </label>
+                </td>
+                <td class="actions">
+                  <button type="button" class="ib" [attr.aria-label]="'Editar ' + category.nameCategory" (click)="startEdit(category)">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="ib"
+                    [attr.aria-label]="deleteLabel(category)"
+                    [attr.title]="countFor(category) ? 'Tiene libros; no se puede eliminar' : null"
+                    [disabled]="!!countFor(category)"
+                    (click)="askDelete(category, $event)"
+                  >
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="state">Todavía no hay categorías.</td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <form class="card form-card" novalidate (submit)="save($event)" (reset)="clear($event)" aria-labelledby="form-title">
+    <div class="form-head">
+      <h2 id="form-title">{{ formTitle() }}</h2>
+      <span class="hint">
+        @if (editing(); as current) {
+          Editando «{{ current.nameCategory }}». Pulsa Limpiar para cancelar.
+        } @else {
+          Pulsa el lápiz de una fila para editarla aquí.
+        }
+      </span>
+    </div>
+
+    <div class="field">
+      <label for="category-name">Nombre *</label>
+      <input
+        #nameInput
+        id="category-name"
+        class="inp"
+        type="text"
+        placeholder="Ej. Filosofía"
+        autocomplete="off"
+        [formField]="categoryForm.nameCategory"
+        [attr.aria-invalid]="showError(categoryForm.nameCategory())"
+        aria-describedby="category-name-error"
+      />
+      <span class="field-error" id="category-name-error">
+        @if (showError(categoryForm.nameCategory())) {
+          {{ categoryForm.nameCategory().errors()[0]?.message }}
+        }
+      </span>
+    </div>
+
+    <div class="field">
+      <label for="category-description">Descripción *</label>
+      <textarea
+        id="category-description"
+        class="inp"
+        placeholder="Breve descripción de la categoría"
+        [formField]="categoryForm.descriptionCategory"
+        [attr.aria-invalid]="showError(categoryForm.descriptionCategory())"
+        aria-describedby="category-description-error"
+      ></textarea>
+      <span class="field-error" id="category-description-error">
+        @if (showError(categoryForm.descriptionCategory())) {
+          {{ categoryForm.descriptionCategory().errors()[0]?.message }}
+        }
+      </span>
+    </div>
+
+    <label class="sw form-switch">
+      <input type="checkbox" role="switch" [formField]="categoryForm.enabledCategory" />
+      Categoría activa
+    </label>
+
+    @if (formError()) {
+      <p class="alert" role="alert">{{ formError() }}</p>
+    }
+
+    <div class="form-actions">
+      <button class="btn btn-g" type="reset">Limpiar</button>
+      <button class="btn btn-p" type="submit" [disabled]="categoryForm().invalid() || saving()">
+        {{ saving() ? 'Guardando…' : 'Guardar' }}
+      </button>
+    </div>
+  </form>
+</div>
+
+<app-confirm-dialog
+  title="Eliminar categoría"
+  [message]="'¿Eliminar «' + (pendingDelete()?.nameCategory ?? '') + '»? Esta acción no se puede deshacer.'"
+  confirmLabel="Eliminar"
+  (closed)="onDeleteClosed($event)"
+/>

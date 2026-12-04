@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft — specification only, not implemented |
+| **Status** | Implemented and verified — builds, backend tests, API writes on a temporary row and the full screen flow in a browser. Pending: loading/empty/error states, AXE, and the delete-with-books `409` |
 | **Date** | 2026-12-04 |
 | **Scope** | `libraryapp-backend` + `libraryapp-frontend` |
 | **Reference** | Backend: existing `Category` vertical (`CategoryController`, `CategoryServiceImpl`, `categoryMapper`), and `GET /v1/books` (read only, for the book count). Design: **Propuesta A · Barra lateral**, board `A · Categorías` (`project/A-Categorias.dc.html` in the artifact "Biblioteca — Propuestas de diseño"). |
@@ -65,7 +65,7 @@ PUT    /v1/categories/{id}   -> 200 OK + CategoryDTO
 DELETE /v1/categories/{id}   -> 204 No Content
 ```
 
-Errors, all with body `CustomErrorTemplate { datetime, message, path }`:
+Errors, all with body `CustomErrorTemplate { datetime, message, details }` (`details` = `uri=/v1/...`):
 
 | Case | Status | `message` |
 | --- | --- | --- |
@@ -198,33 +198,33 @@ Legend: `[x]` = verified; `[ ]` = pending. Part 2 marks each one with how it was
 
 Backend:
 
-* [ ] The five endpoints respond as described in the contract.
-* [ ] An empty, too short or too long name or description is rejected with `400`.
-* [ ] A duplicate name (any case) is rejected with `409` on POST and on PUT; PUT keeping its own name is accepted.
-* [ ] Deleting a category with books returns `409` with the `category.delete.hasBooks` message.
-* [ ] A missing id returns `404` + `CustomErrorTemplate`.
-* [ ] `GET` returns `nameCategory`, `descriptionCategory` and `enabledCategory` populated.
+* [x] The five endpoints respond as described in the contract.
+* [x] An empty, too short or too long name or description is rejected with `400`.
+* [x] A duplicate name (any case) is rejected with `409` on POST and on PUT; PUT keeping its own name is accepted.
+* [ ] Deleting a category with books returns `409` with the `category.delete.hasBooks` message. — code review only (see Part 2).
+* [x] A missing id returns `404` + `CustomErrorTemplate`.
+* [x] `GET` returns `nameCategory`, `descriptionCategory` and `enabledCategory` populated.
 
 Frontend:
 
-* [ ] `/categories` renders inside the Proposal A layout with `Categorías` active in the sidebar.
-* [ ] The table lists the categories with name, description, book count, state switch and actions; loading, empty and error states render.
-* [ ] `Libros` matches the number of books with that `idCategory` in `GET /v1/books`; it is `0` for a category without books and `—` if the books request fails.
-* [ ] The trash is disabled for a category with books and enabled for one with `0`.
-* [ ] No backend file was changed for this feature.
-* [ ] Creating from the side form adds the row; the form resets.
-* [ ] The pencil loads the row into the form; saving updates the row; "Limpiar" cancels the edit.
-* [ ] The table switch enables/disables a category and the row style changes.
-* [ ] Delete asks for confirmation; "Cancelar" does nothing, "Eliminar" removes the row.
-* [ ] `400` and `409` messages from the server are shown in the form or status area.
-* [ ] Client validation blocks invalid input with messages that match the backend limits.
-* [ ] The screen matches the board `A · Categorías` (layout, tokens, icons, copy).
-* [ ] AXE reports no violations on `/categories`.
+* [x] `/categories` renders inside the Proposal A layout with `Categorías` active in the sidebar.
+* [ ] The table lists the categories with name, description, book count, state switch and actions; loading, empty and error states render. — table verified; the three states **not exercised**.
+* [ ] `Libros` matches the number of books with that `idCategory` in `GET /v1/books`; it is `0` for a category without books and `—` if the books request fails. — counts and `0` verified; `—` on failure **not exercised**.
+* [x] The trash is disabled for a category with books and enabled for one with `0`.
+* [x] No backend file was changed for this feature. — except deleting the unused `CategoryRepoImpl`, as Part 1 asked.
+* [x] Creating from the side form adds the row; the form resets.
+* [x] The pencil loads the row into the form; saving updates the row; "Limpiar" cancels the edit.
+* [x] The table switch enables/disables a category and the row style changes.
+* [x] Delete asks for confirmation; "Cancelar" does nothing, "Eliminar" removes the row.
+* [x] `400` and `409` messages from the server are shown in the form or status area.
+* [x] Client validation blocks invalid input with messages that match the backend limits.
+* [x] The screen matches the board `A · Categorías` (layout, tokens, icons, copy).
+* [ ] AXE reports no violations on `/categories`. — no scan run.
 
 Build:
 
-* [ ] Backend compiles (`./mvnw clean compile`) and the context-load test passes (`./mvnw test`).
-* [ ] Frontend builds (`npm run build`, AOT).
+* [x] Backend compiles (`./mvnw clean compile`) and the context-load test passes (`./mvnw test`).
+* [x] Frontend builds (`npm run build`, AOT).
 
 ## Verification Plan
 
@@ -241,4 +241,75 @@ Build:
 
 # Part 2 — Implementation
 
-*Pending. Fill in after implementing: files changed, deviations from Part 1, and verification (what was run, what was not).*
+## Files
+
+Frontend (relative to `libraryapp-frontend/src/`):
+
+* `index.html` (modified): `lang="es"`, title "Biblioteca", Inter from Google Fonts.
+* `styles.css` (rewritten): Proposal A tokens as CSS custom properties, plus `.btn`, `.ib`, `.field`, `.inp`, `.sw`, table, `.count`, `.alert`, `.status`, `dialog.dlg`, `.visually-hidden`.
+* `app/app.ts` (modified): inline `<router-outlet />`; `app.html` and `app.css` deleted.
+* `app/app.routes.ts` (modified): `LayoutComponent` with lazy child `categories` (title "Categorías · Biblioteca"), `''` → `categories`, `**` → `''`.
+* `app/layout/layout.component.{ts,html,css}` (new): sidebar with brand, "CATÁLOGO" and the `Categorías` link (`routerLinkActive="on"`, `aria-current="page"`).
+* `app/model/category.ts` (modified): `interface`, `idCategory?`.
+* `app/model/book.ts`, `app/services/book.service.ts`, `app/store/book.store.ts` (new): read-only Book plumbing, `BookStore` with `autoProvided: false`.
+* `app/shared/http-error.ts` (new): `errorMessage(err)` reads `message` from `CustomErrorTemplate`; status `0` → "No se pudo conectar con el servidor."
+* `app/shared/components/confirm-dialog/confirm-dialog.component.ts` (new): native `<dialog>`, inputs `title`, `message`, `confirmLabel`, `cancelLabel`; `open()`; output `closed(boolean)`. Focus starts on "Cancelar"; Escape counts as cancel.
+* `app/pages/forms/category.form.ts` (new): Signal Form with `validate()` rules on the trimmed text (3–50, 15–150) and the backend copy.
+* `app/pages/category/category.component.{ts,html,css}` (rewritten): table, book count, delete guard, inline switch, side form, confirm dialog, polite status area. Provides `CategoryStore` and `BookStore` per screen.
+* `services/category.service.ts`, `services/generic.service.ts`, `store/category.store.ts`: unchanged.
+
+Backend:
+
+* `repo/CategoryRepoImpl.java` (deleted): empty `@Repository` left from the stub, referenced nowhere (as Part 1 allows). No other backend file changed.
+
+Root:
+
+* `.claude/launch.json` (new): `backend` (`./mvnw spring-boot:run`, port 8080) and `frontend` (`ng serve`, port 4200) for local previews.
+
+## Deviations from Part 1
+
+1. **Error body.** Part 1 said `CustomErrorTemplate { …, path }`; the record has `details`. Part 1 corrected above.
+2. **`app.html` / `app.css`.** Deleted instead of edited: the root component only hosts `<router-outlet />`, so the template is inline.
+3. **When field errors show.** Only after the user has typed in the field and left it (`touched && dirty`). With `touched` alone, "Limpiar" (which moves focus back to "Nombre") showed "El nombre es obligatorio" on an empty form as soon as focus left it. Found in the browser and fixed.
+4. **Row order.** Rows are sorted by name (`localeCompare('es')`); the backend returns them in no fixed order and an edited row would otherwise jump.
+5. **Switch label.** The table switch has `aria-label="Categoría {name} activa"`; the visible "Activa"/"Inactiva" text is `aria-hidden` so screen readers do not hear the state twice.
+6. **Toggle feedback.** A successful toggle also writes "{name}: activada/desactivada." in the status area.
+7. **Delete guard label.** For a category with books the disabled trash carries the reason in its `aria-label` ("Eliminar {name} (tiene n libros; no se puede eliminar)") and a `title`, instead of a separate hidden span (an `aria-label` would override it).
+8. **Backend criterion.** "No backend file was changed" holds except for deleting the unused `CategoryRepoImpl`, which Part 1 itself requested.
+
+## Verification
+
+Builds and tests (run in this session):
+
+* Backend `./mvnw clean compile` → success. `./mvnw test` → `Tests run: 33, Failures: 0, Errors: 0`, BUILD SUCCESS.
+* Frontend `ng build` (production, AOT) → success, no warnings. Initial 282 kB; `category-component` lazy chunk 69 kB.
+
+Backend at runtime (read only, against the configured database):
+
+* `GET /v1/categories` → `200`, all three DTO fields populated (6 categories).
+* `GET /v1/categories/1` → `200`. `GET /v1/categories/999999` → `404` `ID NOT FOUND: 999999`. `GET /v1/categories/abc` → `400` "El parámetro id tiene un valor no válido".
+* `GET /v1/books` → 5 books: 3 in category 5, 2 in category 4.
+
+Frontend in a browser (`ng serve` against the running backend), no data written:
+
+* `/` redirects to `/categories`; the layout matches the board with `Categorías` active.
+* Table: 6 rows; `Libros` shows 3 and 2 for categories 5 and 4 and 0 for the rest, matching `GET /v1/books`; their trash buttons are disabled, the others enabled; the inactive category renders in the muted colour.
+* Pencil on "Ensayo" fills the form, title "Editar categoría", the row is highlighted. Typing "En" shows "El nombre debe tener entre 3 y 50 caracteres." and disables "Guardar". "Limpiar" returns to "Nueva categoría" with no error showing.
+* Trash on "Poesía" opens the dialog «¿Eliminar «Poesía»? …»; Escape closes it, nothing is deleted (still 6 rows) and focus returns to "Eliminar Poesía".
+* 1280 px: two columns as on the board. 400 px: the form drops below the table, the page has no horizontal overflow and the table scrolls inside its card.
+* No console errors.
+
+Writes, with the user's approval, on temporary rows in the shared database (both deleted; afterwards the 6 existing categories had the same ids, names, state and descriptions as before):
+
+* HTTP, temporary category "Prueba QA Temporal" (id 7): `POST` with `idCategory: 1` in the body → `201` + `Location: …/v1/categories/7` (id 1 unchanged, so the POST did not become an update). Name "ab" / description "corta" → `400` with both size messages. `POST` "prueba qa temporal" → `409` "Ya existe una categoría con el nombre: prueba qa temporal". `PUT /7` keeping its own name → `200` + DTO. `PUT /7` with "ensayo" → `409`. `DELETE /7` → `204`; again → `404` `ID NOT FOUND: 7`.
+* Screen, temporary category "Prueba QA Pantalla" (id 8): create from the side form → row added, form reset, focus on "Nombre", status "Categoría creada.". Pencil + new name + "Guardar" → row renamed, form back to create mode, "Categoría actualizada.". Edit with name "Ensayo" → the form stays in edit mode with the `role="alert"` "Ya existe una categoría con el nombre: Ensayo" and keeps the typed data. Table switch → `PUT`, row turns muted, label "Inactiva", status "…: desactivada.". Trash → dialog «¿Eliminar «…»?», focus on "Cancelar"; "Eliminar" → `204`, row gone, "Categoría eliminada.", focus on the table card. Enter in an empty, invalid form does not send anything.
+
+Finding (not fixed, outside this spec): a request whose `Content-Type` the backend cannot read answers `500` (the generic `Exception` handler) instead of `415`. The screen always sends JSON, so it is not affected; a test client with a malformed header sees `500`.
+
+Not exercised in this session:
+
+* **Delete of a category with books (`409 category.delete.hasBooks`).** The screen never sends it (the trash is disabled for those rows), and testing it by HTTP means sending `DELETE` to a real category, which the session's permission policy blocked. Covered only by code review of `CategoryServiceImpl.delete`.
+* "Cargando…", empty and load-error states (would need a slow, empty or stopped backend).
+* AXE: no automated scan was run (axe-core is not installed in the project). Contrast, labels, focus order and dialog semantics were checked by hand only.
+
+Acceptance criteria status: verified — the five endpoints; `400`; duplicate `409` on POST and PUT and PUT keeping its own name; `404`; populated DTO; `/categories` in the layout; `Libros` count; trash guard; create; edit and "Limpiar"; the switch; delete with confirmation; server `409` shown in the form; client validation; layout matches the board; both builds. Pending — delete-with-books `409` (code review only), the loading/empty/error states, and AXE.

@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-04T19:39:00.295Z",
+        "reason": "Design spec: Proposal A boards (design the user chose for the category spec) set Inter as the typeface"
+      }
+    ]
+  }
+}
