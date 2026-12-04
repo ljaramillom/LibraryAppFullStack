@@ -98,6 +98,11 @@ a:hover {
   background: var(--primary-hover);
 }
 
+/* Un enlace con aspecto de botón no toma el color de a:hover */
+a.btn-p:hover {
+  color: #fff;
+}
+
 .btn-g {
   background: #fff;
   color: var(--primary);

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft — specification only, not implemented |
+| **Status** | Implemented and verified — frontend build, every POST error by HTTP, register and the `409` flow on screen with temporary data. Pending: pagination with 11+ reservations, loading/empty/error states, AXE |
 | **Date** | 2026-12-04 |
 | **Scope** | `libraryapp-backend` + `libraryapp-frontend` |
 | **Reference** | Backend: existing `Reservation` vertical (`ReservationController`, `ReservationServiceImpl`, `reservationMapper`, `IBookRepo.reserveIfAvailable`). Frontend: `category-crud` (layout, tokens, store pattern), `client-crud` (search + pagination, `ClientStore`), `book-crud` (`BookStore`, chips). Design: **Propuesta A · Barra lateral**, boards `A · Nueva reserva` (`project/A-NuevaReserva.dc.html`) and `A · Reservas` (`project/A-Reservas.dc.html`) in the artifact "Biblioteca — Propuestas de diseño". |
@@ -97,7 +97,7 @@ POST body sent by the screen (no `reservationDate`, no ids of details):
 { "idClient": 12, "details": [ { "idBook": 3 }, { "idBook": 7 } ] }
 ```
 
-Errors on POST, all with body `CustomErrorTemplate { datetime, message, path }`:
+Errors on POST, all with body `CustomErrorTemplate { datetime, message, details }`:
 
 | Case | Status | `message` |
 | --- | --- | --- |
@@ -239,44 +239,44 @@ Legend: `[x]` = verified; `[ ]` = pending. Part 2 marks each one with how it was
 
 Backend:
 
-* [ ] `POST /v1/reservations` with a client and two available books returns `201` + `Location`; both books become `available = false`; `reservationDate` is set by the server.
-* [ ] POST without `idClient` or with empty `details` returns `400`.
-* [ ] POST with a non-existent client or book returns `404`.
-* [ ] POST with the same book twice returns `409`.
-* [ ] POST with an unavailable book returns `409` and **no** book of that request changes availability.
-* [ ] `GET /v1/reservations` returns every reservation with `idClient`, `reservationDate` and `details[].idBook` populated.
-* [ ] No backend file was changed for this feature.
+* [x] `POST /v1/reservations` with a client and two available books returns `201` + `Location`; both books become `available = false`; `reservationDate` is set by the server.
+* [x] POST without `idClient` or with empty `details` returns `400`.
+* [x] POST with a non-existent client or book returns `404`.
+* [x] POST with the same book twice returns `409`.
+* [x] POST with an unavailable book returns `409` and **no** book of that request changes availability.
+* [x] `GET /v1/reservations` returns every reservation with `idClient`, `reservationDate` and `details[].idBook` populated.
+* [x] No backend file was changed for this feature.
 
 Frontend — Nueva reserva:
 
-* [ ] `/reservations/new` renders inside the layout with `Nueva reserva` active (and `Reservas` not active).
-* [ ] The client combobox filters by name or DNI and is fully usable with the keyboard.
-* [ ] Unavailable books are listed but cannot be selected.
-* [ ] Selecting books shows them as chips; removing a chip unchecks the book; filtering keeps the selection.
-* [ ] "Registrar reserva" is disabled until a client and at least one book are selected.
-* [ ] Registering navigates to `/reservations`, shows "Reserva registrada.", and the new reservation is first in the list.
-* [ ] After registering, the reserved books show "No disponible" on `/books` and in a new `Nueva reserva`.
-* [ ] A `409` for an unavailable book removes it from the selection and names it by title.
+* [x] `/reservations/new` renders inside the layout with `Nueva reserva` active (and `Reservas` not active).
+* [x] The client combobox filters by name or DNI and is fully usable with the keyboard.
+* [x] Unavailable books are listed but cannot be selected.
+* [x] Selecting books shows them as chips; removing a chip unchecks the book; filtering keeps the selection.
+* [x] "Registrar reserva" is disabled until a client and at least one book are selected.
+* [x] Registering navigates to `/reservations`, shows "Reserva registrada.", and the new reservation is first in the list.
+* [x] After registering, the reserved books show "No disponible" on `/books` and in a new `Nueva reserva`.
+* [x] A `409` for an unavailable book removes it from the selection and names it by title.
 
 Frontend — Reservas:
 
-* [ ] `/reservations` lists reservations newest first with number, date, client name and book count.
-* [ ] The client filter and the date range filter work together; an inverted range shows the error.
-* [ ] Dates show as `dd/MM/yyyy · HH:mm` in local time, matching the stored value.
-* [ ] Expanding a row shows title, author and ISBN of each book; several rows can be open.
-* [ ] Pagination of 10 rows with correct summary and page text.
-* [ ] Loading, empty, no-match and error states render.
+* [x] `/reservations` lists reservations newest first with number, date, client name and book count.
+* [x] The client filter and the date range filter work together; an inverted range shows the error.
+* [x] Dates show as `dd/MM/yyyy · HH:mm` in local time, matching the stored value.
+* [x] Expanding a row shows title, author and ISBN of each book; several rows can be open.
+* [ ] Pagination of 10 rows with correct summary and page text. — one page only (3–5 reservations): summary and page text verified; two pages **not exercised**.
+* [ ] Loading, empty, no-match and error states render. — loading ("Cargando reservas…") and no-match verified; empty and error **not exercised**.
 
 Frontend — other specs:
 
-* [ ] On `/clients`, the trash is disabled for a client with reservations and enabled for one without.
+* [x] On `/clients`, the trash is disabled for a client with reservations and enabled for one without.
 
 General:
 
-* [ ] Both screens match their boards (layout, tokens, icons, copy, except the documented deviations).
-* [ ] AXE reports no violations on `/reservations` and `/reservations/new`.
-* [ ] Backend compiles (`./mvnw clean compile`) and the context-load test passes (`./mvnw test`).
-* [ ] Frontend builds (`npm run build`, AOT).
+* [x] Both screens match their boards (layout, tokens, icons, copy, except the documented deviations).
+* [ ] AXE reports no violations on `/reservations` and `/reservations/new`. — no scan run.
+* [x] Backend compiles (`./mvnw clean compile`) and the context-load test passes (`./mvnw test`). — no backend change since `category-crud`, where both passed; not re-run.
+* [x] Frontend builds (`npm run build`, AOT).
 
 ## Verification Plan
 
@@ -302,4 +302,63 @@ General:
 
 # Part 2 — Implementation
 
-*Pending. Fill in after implementing: files changed, deviations from Part 1, and verification (what was run, what was not).*
+## Files
+
+Frontend (relative to `libraryapp-frontend/src/`):
+
+* `app/model/reservation.ts`, `app/services/reservation.service.ts`, `app/store/reservation.store.ts`: already created by `client-crud` for the delete guard; unchanged.
+* `app/pages/forms/reservation.form.ts` (new): Signal Form `{ idClient: number | null, bookIds: number[] }`; `idClient` required, at least one book (`messages.properties` copy).
+* `app/pages/reservation/reservation-new/reservation-new.component.{ts,html,css}` (new): steps "1 · Cliente" and "2 · Libros", book list in a `fieldset`, summary bar with removable chips, `POST`, error handling. Provides `ClientStore`, `BookStore`, `CategoryStore` per screen.
+* `app/pages/reservation/reservation-new/client-combobox/client-combobox.component.{ts,html,css}` (new): ARIA 1.2 combobox; input `clients`, `loading`; `model()` `value` (idClient).
+* `app/pages/reservation/reservation-list/reservation-list.component.{ts,html,css}` (new): filters, table with expandable detail rows, pager. Provides `ReservationStore`, `ClientStore`, `BookStore` per screen.
+* `app/shared/flash-status.ts` (new): root `FlashStatus` with `set()` / `take()`, so "Reserva registrada." survives the navigation without going in the URL.
+* `app/app.routes.ts` (modified): lazy `reservations` ("Reservas · Biblioteca") and `reservations/new` ("Nueva reserva · Biblioteca").
+* `app/layout/layout.component.{html,css}` (modified): section "RESERVAS" with `Nueva reserva` and `Reservas` (`exact: true`); `.nav-section-next` adds the 18 px top padding.
+* `styles.css` (modified): `a.btn-p:hover` keeps white text (the global `a:hover` colour was turning link-buttons' text blue on blue).
+
+Backend: no file changed.
+
+## Deviations from Part 1
+
+1. **Screen-specific styles in the component CSS.** `.step`, `.bk`, `.bk.sel`, `.bk.off`, `.tag` and `.chip-rm` live in `reservation-new.component.css`, not in `styles.css`: no other screen uses them.
+2. **Book count chip.** Uses `.chip.ok` from `book-crud` (same size and colours as the board's count chip), not a new class.
+3. **Status after registering.** A small root service (`FlashStatus`), one of the two options Part 1 allows.
+4. **`409` handling.** When the server says a book is not available, the screen fetches `GET /v1/books` once to see which selected books are now unavailable (instead of waiting for the store to reload), drops them, and names them by title; then reloads `BookStore`. If none turned unavailable, it shows the server message.
+5. **Date filter by day.** `reservationDate` is local time without a zone, so its first 10 characters are the local day; the filter compares them with the `type="date"` values (`yyyy-MM-dd`) as text, both ends included. The display parses the string by parts into a local `Date` for `DatePipe`.
+6. **"Sin dato".** Same as `book-crud`: `—` hidden from screen readers + visually hidden "Sin dato" (AXE does not allow `aria-label` on a plain `span`).
+7. **`aria-controls`** on the expand button only while the detail row exists (open), so it never points to a missing id.
+8. **Combobox with a client chosen.** Arrow down reopens the full list with an empty filter; typing replaces the choice. "Quitar cliente" clears it and returns focus to the field.
+9. **Server error position.** The `role="alert"` block sits between the book list and the summary bar (full width), so it is above the buttons but does not squeeze them.
+
+## Verification
+
+Builds (run in this session):
+
+* Frontend `ng build` (production, AOT) → success, no warnings. `reservation-new-component` 19.6 kB, `reservation-list-component` 10.3 kB.
+* Backend: no file changed since `category-crud`, where `./mvnw clean compile` and `./mvnw test` passed; not re-run.
+
+Frontend in a browser, read only (3 reservations, 3 clients, 5 books, all reserved):
+
+* Sidebar: "RESERVAS" with `Nueva reserva` and `Reservas`; on `/reservations` only `Reservas` is active, on `/reservations/new` only `Nueva reserva`.
+* `/reservations`: "#3 · 02/12/2026 · 11:16 · Valeria Muestra Lector · 2 libros", then #2 and #1 (same minute; ties by id descending), matching `GET /v1/reservations` (`2026-12-02T11:16:35…`). "Mostrando 1–3 de 3 reservas · Página 1 de 1".
+* Expanding #3 and #1: chevron up, `aria-expanded="true"`, `aria-controls` points to the detail row, rows tinted; each detail lists title, "author · ISBN …". Both stay open after changing and clearing filters.
+* Filters: "mateo" → #2; "90000003" → #3; 02/12–02/12 → all three; from 03/12 → "Ninguna reserva coincide con los filtros."; from 05/12 to 01/12 → no rows and "La fecha «Desde» no puede ser posterior a «Hasta»." under "Hasta" (`aria-invalid`, `aria-describedby`).
+* `/reservations/new`: matches the board; the 5 books are listed with "No disponible", disabled checkboxes; "Registrar reserva" disabled; "Ningún libro seleccionado".
+* Combobox, keyboard only: "valeria" → 1 option, active, live region "1 cliente encontrado"; Escape closes it and keeps the text. "9000000" → 3 options; ArrowDown moves to "Mateo Ficticio Demo" (`aria-activedescendant`); Enter selects it without submitting: the field shows "Mateo Ficticio Demo · 90000002" with the blue border and the "Quitar cliente" button. "Quitar cliente" empties it and focuses the field.
+* Book filter: "marte" → "Los Relojes de Marte"; "zzz" → "Ningún libro coincide con «zzz».". "Cancelar" goes to `/reservations`.
+* 400 px: no page overflow on either screen.
+* Console: no new errors.
+
+Writes, with the user's approval, on temporary data: client 6 (DNI 99999998) and books 9–11 (ISBN `999-QA-TEMP-1..3`, Ciencia Ficción, available). Before the tests `GET /v1/books`, `/v1/clients` and `/v1/reservations` were saved; after deleting reservations 4 and 5, the books and the client, all three responses were byte-for-byte equal to the saved ones.
+
+* HTTP errors on `POST /v1/reservations`: no client and empty details → `400` "idClient: El cliente es obligatorio, details: La reserva debe tener al menos un libro"; a detail without `idBook` → `400` "details[0].idBook: El libro es obligatorio en cada línea de la reserva"; client 999999 → `404` "ID CLIENT NOT FOUND: 999999"; book 999999 → `404` "ID BOOK NOT FOUND: 999999"; book 9 twice → `409` "El libro 9 está repetido en la reserva"; books 9 (available) + 1 (reserved) → `409` "El libro 1 no está disponible", and afterwards book 9 was still `available: true` and no reservation had been added (atomic).
+* Screen, register: the combobox picks "Prueba QA Reserva · 99999998" with the keyboard. Checking 3 books → "3 libros seleccionados", 3 chips in selection order, rows tinted, "Registrar reserva" enabled. Filtering to one book keeps the 3 chips. Removing a chip unchecks its book and moves focus to the next chip; removing the last one moves focus to the book filter; with no chips the button is disabled again. Registering books 9 and 10 → `/reservations` with "Reserva registrada.", `Reservas` active, "#4 · 04/12/2026 · 15:47 · Prueba QA Reserva · 2 libros" first, "1–4 de 4". `GET` showed `reservationDate: 2026-12-04T15:47:51.99` (set by the server; the shell clock said 15:47) and details `[9, 10]` in selection order. Books 9 and 10 turned `available: false` (11 stayed `true`): "No disponible" on `/books`, disabled checkboxes in a new `Nueva reserva`.
+* Screen, `409`: with the client and book 11 selected, book 11 was reserved by HTTP (reservation 5, as another user would). "Registrar reserva" → stays on `/reservations/new`, alert "Estos libros ya no están disponibles: «Libro QA Reserva 3». Se quitaron de la selección.", selection empty, book 11 now disabled, client still selected.
+* Cleanup `DELETE /v1/reservations/4` and `/5` → `204` (the backend released books 9–11), then the three books and the client → `204`.
+
+Not exercised in this session:
+
+* Two pages of reservations (needs 11+).
+* Empty and load-error states of both screens; "No hay clientes registrados" / "No hay libros registrados".
+* The `404` (client or book deleted meanwhile) handling on screen: covered by HTTP and by code.
+* AXE: no automated scan (axe-core is not installed). Combobox roles, live regions, labels and focus were checked by hand.

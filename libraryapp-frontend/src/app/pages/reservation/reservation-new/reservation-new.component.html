@@ -1,0 +1,85 @@
+<header class="page-head">
+  <h1>Nueva reserva</h1>
+  <p>Elige un cliente y uno o más libros disponibles. La fecha se registra al guardar.</p>
+</header>
+
+<form class="reservation" novalidate (submit)="register($event)">
+  <section class="step-section" aria-labelledby="step-client">
+    <h2 id="step-client"><span class="step" aria-hidden="true">1</span>Cliente</h2>
+    <app-client-combobox
+      [clients]="clients()"
+      [loading]="clientsLoading()"
+      [value]="formModel().idClient"
+      (valueChange)="setClient($event)"
+    />
+  </section>
+
+  <section class="step-section" aria-labelledby="step-books">
+    <div class="books-head">
+      <h2 id="step-books"><span class="step" aria-hidden="true">2</span>Libros</h2>
+      <label class="search book-filter">
+        <span class="visually-hidden">Filtrar libros</span>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input #bookFilter class="inp" type="search" placeholder="Filtrar por título o autor" [value]="term()" (input)="onBookFilter($event)" />
+      </label>
+    </div>
+
+    <fieldset class="books">
+      <legend class="visually-hidden">Libros a reservar</legend>
+      @if (booksLoading()) {
+        <p class="state">Cargando libros…</p>
+      } @else if (booksError() && !hasBooks()) {
+        <p class="state state-error">{{ booksError() }}</p>
+      } @else if (!hasBooks()) {
+        <p class="state">No hay libros registrados. <a routerLink="/books">Ir a Libros</a></p>
+      } @else {
+        @for (book of visibleBooks(); track book.idBook) {
+          <label class="bk" [class.sel]="isSelected(book)" [class.off]="!book.available">
+            <input
+              type="checkbox"
+              [checked]="isSelected(book)"
+              [disabled]="!book.available"
+              (change)="toggle(book, $event)"
+            />
+            <span class="bk-text">
+              <span class="bk-title">{{ book.title }}</span>
+              <span class="bk-meta">{{ book.author }} · {{ categoryName(book) }}</span>
+            </span>
+            <span class="tag" [class.ok]="book.available">{{ book.available ? 'Disponible' : 'No disponible' }}</span>
+          </label>
+        } @empty {
+          <p class="state">Ningún libro coincide con «{{ term().trim() }}».</p>
+        }
+      }
+    </fieldset>
+  </section>
+
+  @if (serverError()) {
+    <p class="alert" role="alert">{{ serverError() }}</p>
+  }
+
+  <section class="summary" aria-label="Resumen">
+    <div class="picked">
+      <span class="count-text" aria-live="polite">{{ selectedSummary() }}</span>
+      @if (selectedBooks().length) {
+        <ul #chipList class="chips">
+          @for (book of selectedBooks(); track book.idBook; let i = $index) {
+            <li class="chip-rm">
+              {{ book.title }}
+              <button type="button" [attr.aria-label]="'Quitar ' + book.title" (click)="removeChip(book, i)">
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+    <div class="buttons">
+      <a class="btn btn-g" routerLink="/reservations">Cancelar</a>
+      <button type="submit" class="btn btn-p" [disabled]="!canSubmit()">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg>
+        {{ saving() ? 'Registrando…' : 'Registrar reserva' }}
+      </button>
+    </div>
+  </section>
+</form>

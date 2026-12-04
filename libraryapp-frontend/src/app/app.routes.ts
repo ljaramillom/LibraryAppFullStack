@@ -21,6 +21,18 @@ export const routes: Routes = [
         title: 'Clientes · Biblioteca',
         loadComponent: () => import('./pages/client/client.component').then((m) => m.ClientComponent),
       },
+      {
+        path: 'reservations',
+        title: 'Reservas · Biblioteca',
+        loadComponent: () =>
+          import('./pages/reservation/reservation-list/reservation-list.component').then((m) => m.ReservationListComponent),
+      },
+      {
+        path: 'reservations/new',
+        title: 'Nueva reserva · Biblioteca',
+        loadComponent: () =>
+          import('./pages/reservation/reservation-new/reservation-new.component').then((m) => m.ReservationNewComponent),
+      },
       // Libros es la pantalla de inicio
       { path: '', pathMatch: 'full', redirectTo: 'books' },
     ],

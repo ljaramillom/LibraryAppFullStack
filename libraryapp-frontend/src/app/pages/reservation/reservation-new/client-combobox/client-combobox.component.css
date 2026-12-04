@@ -1,0 +1,88 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.box {
+  position: relative;
+}
+
+.icon {
+  position: absolute;
+  left: 14px;
+  top: 13px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.box .inp {
+  padding-left: 42px;
+  padding-right: 48px;
+}
+
+/* Cliente elegido: borde azul (board A · Nueva reserva) */
+.inp.chosen {
+  border-color: var(--primary);
+}
+
+.clear {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+}
+
+.list {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12);
+}
+
+.list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.list li.active,
+.list li:not(.none):hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.name {
+  font-weight: 600;
+}
+
+.dni {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.list li.active .dni {
+  color: var(--primary);
+}
+
+.none {
+  color: var(--muted);
+  cursor: default;
+}
+
+.hint-link {
+  font-size: 13px;
+  font-weight: 500;
+}

@@ -1,0 +1,120 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-head h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.page-head p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.client-filter {
+  flex: 1 1 260px;
+}
+
+.date-filter {
+  flex: 0 1 180px;
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.status {
+  margin: -8px 0 0;
+}
+
+.expand-col {
+  width: 56px;
+}
+
+.mono {
+  white-space: nowrap;
+}
+
+.num {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.name {
+  font-weight: 600;
+}
+
+/* Fila abierta y su detalle */
+tr.open td {
+  background: var(--row-active);
+}
+
+tr.open .ib {
+  color: var(--primary);
+}
+
+tr.detail td {
+  padding: 0 16px 18px;
+}
+
+.detail-card {
+  margin: 0;
+  padding: 4px 16px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.detail-card li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-row);
+}
+
+.detail-card li:last-child {
+  border-bottom: 0;
+}
+
+.d-title {
+  font-weight: 600;
+}
+
+.d-meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.state {
+  padding: 20px 16px;
+  color: var(--muted);
+}
+
+.state-error {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--danger);
+}
