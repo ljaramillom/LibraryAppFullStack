@@ -1,0 +1,43 @@
+.dlg-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Nombre y Apellido lado a lado cuando hay espacio */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.row .field {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.mono-input {
+  font-variant-numeric: tabular-nums;
+}
+
+.alert {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 8px;
+}

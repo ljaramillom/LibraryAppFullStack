@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft — specification only, not implemented |
+| **Status** | Implemented and verified — frontend build, API writes and the full screen flow on a temporary client. Pending: pagination with 11+ clients, loading/empty/error states, AXE, and the delete-with-reservations `409` (code review only) |
 | **Date** | 2026-12-04 |
 | **Scope** | `libraryapp-backend` + `libraryapp-frontend` |
 | **Reference** | Backend: existing `Client` vertical (`ClientController`, `ClientServiceImpl`, `defaultMapper`). Frontend: `category-crud` spec (layout, tokens, `ConfirmDialogComponent`, store pattern). Design: **Propuesta A · Barra lateral**, board `A · Clientes` (`project/A-Clientes.dc.html` in the artifact "Biblioteca — Propuestas de diseño"). |
@@ -180,34 +180,34 @@ Legend: `[x]` = verified; `[ ]` = pending. Part 2 marks each one with how it was
 
 Backend:
 
-* [ ] The five endpoints respond as described in the contract.
-* [ ] Empty names, a DNI that is not 8 digits, or an invalid email are rejected with `400` and the `client.*` messages.
-* [ ] A duplicate DNI or email (any case) is rejected with `409` on POST and on PUT; PUT keeping its own DNI and email is accepted.
-* [ ] The email is stored and returned in lowercase.
-* [ ] Deleting a client with reservations returns `409` with `client.delete.hasReservations`.
-* [ ] A missing id returns `404` + `CustomErrorTemplate`.
-* [ ] No backend file was changed for this feature.
+* [x] The five endpoints respond as described in the contract.
+* [x] Empty names, a DNI that is not 8 digits, or an invalid email are rejected with `400` and the `client.*` messages.
+* [x] A duplicate DNI or email (any case) is rejected with `409` on POST and on PUT; PUT keeping its own DNI and email is accepted.
+* [x] The email is stored and returned in lowercase.
+* [ ] Deleting a client with reservations returns `409` with `client.delete.hasReservations`. — code review only (see Part 2).
+* [x] A missing id returns `404` + `CustomErrorTemplate`.
+* [x] No backend file was changed for this feature.
 
 Frontend:
 
-* [ ] `/clients` renders inside the Proposal A layout with `Clientes` active in the sidebar.
-* [ ] The table shows avatar initials, full name, DNI and email; loading, empty, no-match and error states render.
-* [ ] Search filters by name, DNI or email, ignoring case and accents, and resets to page 1.
-* [ ] Pagination shows 10 rows per page; the summary and page text are correct; prev/next disable at the ends.
-* [ ] "Nuevo cliente" creates a client through the dialog; the list refreshes.
-* [ ] The pencil edits a client through the dialog; the list refreshes.
-* [ ] A `400` or `409` keeps the dialog open with the server message and the typed data.
-* [ ] The trash is disabled for a client with reservations (after `reservation` is implemented).
-* [ ] Delete highlights the row and asks for confirmation with the danger dialog; "Cancelar" does nothing, "Eliminar" removes the row; a `409` shows the reservations message.
-* [ ] Client validation blocks invalid input with the backend messages.
-* [ ] Category's delete confirmation still works after adding `variant` to `ConfirmDialogComponent`.
-* [ ] The screen matches the board `A · Clientes` (layout, tokens, icons, copy, except the documented deviations).
-* [ ] AXE reports no violations on `/clients`, with and without a dialog open.
+* [x] `/clients` renders inside the Proposal A layout with `Clientes` active in the sidebar.
+* [ ] The table shows avatar initials, full name, DNI and email; loading, empty, no-match and error states render. — table and no-match verified; loading, empty and error **not exercised**.
+* [x] Search filters by name, DNI or email, ignoring case and accents, and resets to page 1.
+* [ ] Pagination shows 10 rows per page; the summary and page text are correct; prev/next disable at the ends. — one page only: summary, page text and both buttons disabled verified; two pages **not exercised**.
+* [x] "Nuevo cliente" creates a client through the dialog; the list refreshes.
+* [x] The pencil edits a client through the dialog; the list refreshes.
+* [x] A `400` or `409` keeps the dialog open with the server message and the typed data.
+* [x] The trash is disabled for a client with reservations. — implemented now with the reservation model, service and store.
+* [ ] Delete highlights the row and asks for confirmation with the danger dialog; "Cancelar" does nothing, "Eliminar" removes the row; a `409` shows the reservations message. — all verified except the `409` path (the guard disables the trash first).
+* [x] Client validation blocks invalid input with the backend messages.
+* [x] Category's delete confirmation still works after adding `variant` to `ConfirmDialogComponent`.
+* [x] The screen matches the board `A · Clientes` (layout, tokens, icons, copy, except the documented deviations).
+* [ ] AXE reports no violations on `/clients`, with and without a dialog open. — no scan run.
 
 Build:
 
-* [ ] Backend compiles (`./mvnw clean compile`) and the context-load test passes (`./mvnw test`).
-* [ ] Frontend builds (`npm run build`, AOT).
+* [x] Backend compiles (`./mvnw clean compile`) and the context-load test passes (`./mvnw test`). — no backend change since `category-crud`, where both passed; not re-run.
+* [x] Frontend builds (`npm run build`, AOT).
 
 ## Verification Plan
 
@@ -230,4 +230,67 @@ Build:
 
 # Part 2 — Implementation
 
-*Pending. Fill in after implementing: files changed, deviations from Part 1, and verification (what was run, what was not).*
+## Files
+
+Frontend (relative to `libraryapp-frontend/src/`):
+
+* `app/model/client.ts` (new): `interface Client`, `idClient?`.
+* `app/model/reservation.ts` (new): `ReservationDetail { idDetail?, idBook }`, `Reservation { idReservation?, reservationDate?, idClient, details }`. Base of the `reservation` spec.
+* `app/services/client.service.ts`, `app/services/reservation.service.ts` (new): `extends GenericService`, `/v1/clients` and `/v1/reservations`.
+* `app/store/client.store.ts`, `app/store/reservation.store.ts` (new): list `httpResource` with `$…`, `$loading`, `$error`, `reload()`; `autoProvided: false`.
+* `app/pages/forms/client.form.ts` (new): Signal Form; `validate()` on the trimmed values with the `messages.properties` copy, plus `maxLength(dni, 8)`.
+* `app/pages/client/client.component.{ts,html,css}` (new): header, search, table, pager, polite status area, delete guard from the reservation count, both dialogs. Provides `ClientStore` and `ReservationStore` per screen.
+* `app/pages/client/client-dialog/client-dialog.component.{ts,html,css}` (new): create/edit form in a native `<dialog>`.
+* `app/shared/components/pager/pager.component.ts` (new): `page = model.required()`, inputs `pageSize`, `total`, `noun`; "Mostrando a–b de n {noun}", prev/next, "Página x de y".
+* `app/shared/text.ts` (new): `normalizeText()` — NFD, strip diacritics, lowercase, trim.
+* `app/shared/components/confirm-dialog/confirm-dialog.component.ts` (modified): input `variant: 'primary' | 'danger'`; danger adds `role="alertdialog"`, the trash icon and `.btn-d`; content in `.dlg-body`; backdrop click cancels.
+* `app/app.routes.ts` (modified): lazy child `clients`, title "Clientes · Biblioteca".
+* `app/layout/layout.component.html` (modified): `Clientes` link with the users icon, after `Categorías`.
+* `styles.css` (modified): tokens `--danger-row`, `--row-active`; `.btn-d:hover`, `.mono`, `.av`, `.search`; `dialog.dlg` padding moved to `.dlg-body`.
+
+Backend: no file changed.
+
+## Deviations from Part 1
+
+1. **Delete guard implemented now.** Part 1 tied it to the `reservation` spec. The read-only reservation model, service and store were added here so the trash is disabled from the start; the `reservation` spec reuses them.
+2. **Shared pager and `normalizeText`.** Pagination and accent-insensitive search live in `shared/` so the Books and Reservations screens can reuse them.
+3. **Dialog API.** `ClientDialogComponent` exposes `open(client | null)` and an output `closed(ClientDialogResult)` with `outcome: 'created' | 'updated' | 'cancelled' | 'missing'`, instead of an input and `closed(saved: boolean)`: the page needs to know which status text to show, and a `404` on save (client deleted elsewhere) closes the dialog with the server message.
+4. **No `maxlength` attribute.** Angular forbids it next to `[formField]` (NG8022); the `maxLength()` rule in the schema sets it instead.
+5. **Backdrop click.** The dialog's padding moved to an inner `.dlg-body`, so a click on the padding is not taken as a backdrop click (`event.target === dialog`). Also applied to `ConfirmDialogComponent`.
+6. **When field errors show.** `touched && dirty`, as in `category-crud`.
+7. **Delete guard label.** The reason is in the trash `aria-label` ("Eliminar {name} (tiene n reserva(s); no se puede eliminar)") and in `title`, instead of a separate hidden span (an `aria-label` would override it).
+
+## Verification
+
+Builds (run in this session):
+
+* Frontend `ng build` (production, AOT) → success, no warnings. Initial 287 kB; `client-component` lazy chunk 19 kB.
+* Backend: no file changed since `category-crud`, where `./mvnw clean compile` and `./mvnw test` (33 tests) passed; not re-run.
+
+Frontend in a browser, read only:
+
+* `/clients` renders in the layout with `Clientes` active; avatar initials, full name, monospaced DNI, email; rows sorted by full name.
+* Search: "LUCIA" finds "Lucía…" (case and accents ignored), "90000002" finds by DNI, "zzz" shows «Ningún cliente coincide con «zzz».»; the summary updates.
+* Pager with one page: "Mostrando 1–3 de 3 clientes", "Página 1 de 1", both buttons disabled.
+* The three existing clients each have one reservation: their trash is disabled, with "tiene 1 reserva" in the label.
+* Pencil opens "Editar cliente" prefilled, focus on "Nombre". DNI "123" and a bad email show the backend messages and disable "Guardar". Escape and a backdrop click close without saving; focus returns to the pencil. A click inside the dialog padding keeps it open.
+* Category's delete dialog still opens with the primary look and works as before.
+* 400 px: no horizontal overflow; the table scrolls inside its card.
+
+Writes, with the user's approval, on a temporary client (DNI 99999998, example.com email), deleted at the end; afterwards `GET /v1/clients` returned the same 3 clients with the same data:
+
+* HTTP: `POST` with `idClient: 1` and an uppercase email → `201` + `Location: …/v1/clients/4`, email stored as `qa.temporal@example.com`, client 1 unchanged. Empty name + DNI "123" + email "malo" → `400` with the three `client.*` messages. Same DNI → `409` "Ya existe un cliente con el DNI: 99999998"; same email in uppercase → `409` "Ya existe un cliente con el email: …". `PUT` keeping its own DNI and email → `200` + DTO. `PUT` with another client's DNI or email → `409`. `DELETE` → `204`; again → `404` `ID NOT FOUND: 4`.
+* Screen: "Nuevo cliente" with an existing DNI → the dialog stays open with the `409` message and the typed data; correcting the DNI → "Cliente creado.", row added in order with its trash enabled, focus back on "Nuevo cliente". Pencil + another client's email → `409` in the dialog; then a new last name → "Cliente actualizado.", focus on the row's pencil. Trash → row highlighted, `alertdialog` «¿Eliminar a Prueba QA Editada?» with focus on "Cancelar"; "Eliminar" → "Cliente eliminado.", row gone, summary "1–3 de 3", focus on the search field.
+* Console: only the expected `409` responses.
+
+Findings (not fixed, outside this spec):
+
+* An email with spaces around it (`"  a@b.com "`) gets `400` from `@Email`: the backend validates before trimming. The screen trims before sending, so it is not affected.
+* The backend does not trim first and last names (`" Prueba "` is stored as is). The screen trims them.
+
+Not exercised in this session:
+
+* **Delete of a client with reservations (`409 client.delete.hasReservations`).** The screen never sends it (the trash is disabled), and testing it by HTTP means a `DELETE` against a real client. Covered by code review of `ClientServiceImpl.delete`.
+* Two pages of results (needs 11+ clients; only one temporary client was approved).
+* "Cargando…", empty and load-error states.
+* AXE: no automated scan (axe-core is not installed). Labels, focus order and dialog semantics were checked by hand.

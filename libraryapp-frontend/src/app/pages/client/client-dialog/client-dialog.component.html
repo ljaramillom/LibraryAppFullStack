@@ -1,0 +1,93 @@
+<dialog #dialog class="dlg client-dlg" aria-labelledby="client-dialog-title" (close)="onClose()" (click)="onBackdropClick($event)">
+  <form class="dlg-body" novalidate (submit)="save($event)">
+    <h2 id="client-dialog-title">{{ title() }}</h2>
+
+    <div class="row">
+      <div class="field">
+        <label for="client-first-name">Nombre *</label>
+        <input
+          #firstNameInput
+          id="client-first-name"
+          class="inp"
+          type="text"
+          autocomplete="given-name"
+          [formField]="clientForm.firstName"
+          [attr.aria-invalid]="showError(clientForm.firstName())"
+          aria-describedby="client-first-name-error"
+        />
+        <span class="field-error" id="client-first-name-error">
+          @if (showError(clientForm.firstName())) {
+            {{ clientForm.firstName().errors()[0]?.message }}
+          }
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="client-last-name">Apellido *</label>
+        <input
+          id="client-last-name"
+          class="inp"
+          type="text"
+          autocomplete="family-name"
+          [formField]="clientForm.lastName"
+          [attr.aria-invalid]="showError(clientForm.lastName())"
+          aria-describedby="client-last-name-error"
+        />
+        <span class="field-error" id="client-last-name-error">
+          @if (showError(clientForm.lastName())) {
+            {{ clientForm.lastName().errors()[0]?.message }}
+          }
+        </span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="client-dni">DNI *</label>
+      <input
+        id="client-dni"
+        class="inp mono-input"
+        type="text"
+        inputmode="numeric"
+        placeholder="8 dígitos"
+        autocomplete="off"
+        [formField]="clientForm.dni"
+        [attr.aria-invalid]="showError(clientForm.dni())"
+        aria-describedby="client-dni-error"
+      />
+      <span class="field-error" id="client-dni-error">
+        @if (showError(clientForm.dni())) {
+          {{ clientForm.dni().errors()[0]?.message }}
+        }
+      </span>
+    </div>
+
+    <div class="field">
+      <label for="client-email">Email *</label>
+      <input
+        id="client-email"
+        class="inp"
+        type="email"
+        autocomplete="email"
+        [formField]="clientForm.email"
+        [attr.aria-invalid]="showError(clientForm.email())"
+        aria-describedby="client-email-error"
+      />
+      <span class="field-error" id="client-email-error">
+        @if (showError(clientForm.email())) {
+          {{ clientForm.email().errors()[0]?.message }}
+        }
+      </span>
+    </div>
+
+    @if (serverError()) {
+      <p class="alert" role="alert">{{ serverError() }}</p>
+    }
+
+    <div class="actions">
+      <button type="button" class="btn btn-g" (click)="cancel()">Cancelar</button>
+      <button type="submit" class="btn btn-p" [disabled]="clientForm().invalid() || saving()">
+        {{ saving() ? 'Guardando…' : 'Guardar' }}
+      </button>
+    </div>
+  </form>
+</dialog>

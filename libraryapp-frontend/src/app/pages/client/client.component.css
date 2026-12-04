@@ -1,0 +1,69 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-head h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.page-head p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.client-search {
+  max-width: 420px;
+}
+
+.status {
+  margin: -8px 0 0;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Fila con el diálogo de borrado abierto */
+tr.deleting td {
+  background: var(--danger-row);
+}
+
+tr.deleting .trash {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.state {
+  padding: 20px 16px;
+  color: var(--muted);
+}
+
+.state-error {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--danger);
+}

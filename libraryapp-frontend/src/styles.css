@@ -16,6 +16,8 @@
   --count-bg: #f1f3f6;
   --danger: #b42318;
   --danger-soft: #fde8e6;
+  --danger-row: #fff6f5;
+  --row-active: #f5f8ff;
   --radius: 10px;
   --radius-card: 14px;
 
@@ -107,6 +109,10 @@ a:hover {
 .btn-d {
   background: var(--danger);
   color: #fff;
+}
+
+.btn-d:not(:disabled):hover {
+  background: #912018;
 }
 
 /* Botón de icono */
@@ -251,6 +257,44 @@ tbody tr:last-child td {
   font-weight: 600;
 }
 
+.mono {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+/* Avatar con iniciales */
+.av {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Búsqueda con icono */
+.search {
+  position: relative;
+  display: block;
+}
+
+.search svg {
+  position: absolute;
+  left: 14px;
+  top: 13px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.search .inp {
+  padding-left: 42px;
+}
+
 /* Mensajes */
 .alert {
   padding: 10px 14px;
@@ -270,11 +314,16 @@ tbody tr:last-child td {
 /* Diálogo nativo */
 dialog.dlg {
   width: min(440px, calc(100% - 32px));
-  padding: 28px;
+  padding: 0;
   border: 0;
   border-radius: 16px;
   box-shadow: 0 24px 48px rgba(15, 23, 42, 0.18);
   color: var(--text);
+}
+
+/* El padding va en el contenido: un clic que llega al <dialog> mismo es un clic en el fondo */
+.dlg-body {
+  padding: 28px;
 }
 
 dialog.dlg::backdrop {

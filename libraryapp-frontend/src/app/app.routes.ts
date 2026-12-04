@@ -11,6 +11,11 @@ export const routes: Routes = [
         title: 'Categorías · Biblioteca',
         loadComponent: () => import('./pages/category/category.component').then((m) => m.CategoryComponent),
       },
+      {
+        path: 'clients',
+        title: 'Clientes · Biblioteca',
+        loadComponent: () => import('./pages/client/client.component').then((m) => m.ClientComponent),
+      },
       // Temporal: book-crud cambia la redirección a 'books'
       { path: '', pathMatch: 'full', redirectTo: 'categories' },
     ],
