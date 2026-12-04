@@ -1,0 +1,22 @@
+[
+  {
+    "idClient": "{{client[0].idClient}}",
+    "details": [
+      { "idBook": "{{book[0].idBook}}" },
+      { "idBook": "{{book[1].idBook}}" }
+    ]
+  },
+  {
+    "idClient": "{{client[1].idClient}}",
+    "details": [
+      { "idBook": "{{book[2].idBook}}" }
+    ]
+  },
+  {
+    "idClient": "{{client[2].idClient}}",
+    "details": [
+      { "idBook": "{{book[3].idBook}}" },
+      { "idBook": "{{book[4].idBook}}" }
+    ]
+  }
+]
